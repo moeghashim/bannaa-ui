@@ -2,7 +2,7 @@
 
 The shadcn search returned 63 UI entries for `ui-sdk-nova`. The CLI produced 62 component files. The remaining entry, Form, has an empty manifest. The gallery includes a native form example in its place.
 
-The Playwright suite renders every row together in Chromium under Bannaa, Terminal, Diwan and Zellij in both modes. **Base** means RTL layout at 360 and 1280 CSS pixels, horizontal overflow, clipped control text, console errors, focus outlines and an axe scan of the gallery at desktop width. It covers the examples as rendered, with Arabic digits. Arrow, popup and search checks run separately in all eight combinations. The chart reads chronologically from the left.
+The Playwright suite renders every row together in Chromium under Bannaa, Terminal, Diwan and Zellij in both modes. **Base** means RTL layout at 360 and 1280 CSS pixels, horizontal overflow, clipped control text, console errors, focus outlines and an axe scan of the gallery at desktop width. It covers the examples as rendered, with Arabic digits. Arrow, popup and search checks run once, in Bannaa light, because themes change only tokens. The chart reads chronologically from the left.
 
 “Works as is” applies to the tested composition. “Works with our fix” includes prop choices, SDK composition and the scoped stylesheet. This is not a screen reader audit. Closed overlays are outside the base axe scan. Browser-native labels, gesture physics, individual glyph outlines and every possible state or variant remain unverified.
 

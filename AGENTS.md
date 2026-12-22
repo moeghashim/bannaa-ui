@@ -13,4 +13,5 @@ Read `PLAN.md` first. `preview/index.html` is the approved visual target.
 - **The README is always current.** Any change to what a user can install or do updates `README.md` in the same pull request. Only document commands that were run in a clean project.
 - **Credit everything.** A new dependency, adapted file or font updates `CREDITS.md` in the same pull request. Adapted files keep their licence notice.
 - **No personal data or secrets** in code, fixtures or commits.
+- **Keep checks fast.** Test an interaction once. Repeat only layout, focus and contrast checks across themes. Before pushing, run the browser tests for what you changed: `npm run e2e -- tests/site.spec.ts`.
 - Comments explain why, and only where the code cannot.
