@@ -151,6 +151,11 @@
     border-radius: 0;
     background: transparent;
   }
+  /* A rule has no sides, so replies line up with it instead of sitting inside. */
+  [data-slot="assistant"] :is([data-slot="card"], [data-slot="card-content"]) {
+    padding-inline: 0;
+    overflow: visible;
+  }
 }
 [data-theme="diwan"]:is(:root, [data-theme]) {
   --background: var(--bg);

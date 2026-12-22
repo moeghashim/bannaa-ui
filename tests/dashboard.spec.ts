@@ -215,3 +215,60 @@ test("the assistant covers the same days whatever period is shown", async ({
   await composer.press("Enter")
   await expect(log).toContainText(total.toLocaleString("en"))
 })
+
+test("the chat title, messages and input share the same edges", async ({
+  page,
+}) => {
+  await page.goto("./?dashboard=assistant")
+  const chat = page.locator("[data-slot=assistant]")
+  const composer = chat.getByRole("textbox")
+  await composer.fill("المبيعات حسب المدينة")
+  await composer.press("Enter")
+  await expect(chat.locator("form [data-slot=card] svg").first()).toBeVisible()
+  // The last run stands in for systems whose scrollbars take up space.
+  for (const [width, scrollbar] of [
+    [1920, 0],
+    [1360, 0],
+    [390, 0],
+    [1360, 11],
+  ]) {
+    await page.setViewportSize({ width, height: 900 })
+    if (scrollbar)
+      await chat
+        .locator("[data-slot=message-scroller-viewport]")
+        .evaluate((el: HTMLElement, size) => {
+          el.style.scrollbarWidth = "none"
+          el.style.borderInlineEnd = `${size}px solid transparent`
+        }, scrollbar)
+    const edges = await chat.evaluate((root) => {
+      const box = (el: Element) => el.getBoundingClientRect()
+      const card = box(root)
+      const inset = (el: Element) => ({
+        start: Math.round(card.right - box(el).right),
+        end: Math.round(box(el).left - card.left),
+      })
+      const [question, reply] = root.querySelector("[role=log]")!.children
+      const field = root.querySelector("textarea")!
+      return {
+        header: inset(root.querySelector("header")!),
+        question: inset(question).end,
+        reply: inset(reply),
+        chart: inset(reply.querySelector("[data-slot=card] [data-slot=card]")!),
+        form: inset(field.closest("form")!),
+        heights: [field, field.nextElementSibling!].map((el) =>
+          Math.round(box(el).height)
+        ),
+      }
+    })
+    const inset = width < 640 ? 12 : 20
+    const both = { start: inset, end: inset }
+    expect(edges).toEqual({
+      header: both,
+      question: inset,
+      reply: both,
+      chart: both,
+      form: both,
+      heights: [44, 44],
+    })
+  }
+})
