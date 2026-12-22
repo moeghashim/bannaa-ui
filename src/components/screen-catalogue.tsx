@@ -1,3 +1,4 @@
+import { useId } from "react"
 import { z } from "zod"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -113,15 +114,33 @@ export const sectionSchema = z.strictObject({
   layout: z.enum(["stack", "grid"]),
   items: z.array(componentSchema).max(12),
 })
-export const screenSchema = z.strictObject({
+export const screenEnvelope = z.strictObject({
   sections: z.array(sectionSchema).max(8),
+})
+export const screenSchema = screenEnvelope.superRefine(({ sections }, ctx) => {
+  const names = new Set<string>()
+  sections.forEach(({ items }, i) =>
+    items.forEach((item, j) => {
+      if (!("name" in item)) return
+      if (names.has(item.name))
+        ctx.addIssue({
+          code: "custom",
+          path: ["sections", i, "items", j, "name"],
+          message: "Duplicate field name",
+        })
+      names.add(item.name)
+    })
+  )
 })
 export type ScreenSpec = z.infer<typeof screenSchema>
 export const screenJSONSchema = z.toJSONSchema(screenSchema)
-export const systemPrompt = `Return only JSON matching this schema. Write the requested screen in concise Modern Standard Arabic, right to left. Use plain text, numeric values for quantities, unique field names, and one cell per column. Use only trusted HTTP(S) or relative links. Never include code, markup or personal data.\n${JSON.stringify(screenJSONSchema)}`
+export const systemPrompt = `Return only JSON matching this schema. Write the requested screen in concise Modern Standard Arabic, right to left. Use plain text, numeric values for quantities and one cell per column. Field names must be unique across all sections. Use only trusted HTTP(S) or relative links. Never include code, markup or personal data.\n${JSON.stringify(screenJSONSchema)}`
 
 export type ScreenLabels = {
   invalid: string
+  duplicate: string
+  pending: string
+  blocked: string
   choose: string
   table: string
   plot: string
@@ -133,12 +152,15 @@ export function ScreenPart({
   digits,
   labels,
   act,
+  unavailable,
 }: {
   item: z.infer<typeof componentSchema>
   digits: Digits
   labels: ScreenLabels
+  unavailable?: string
   act: (action: string) => void
 }) {
+  const reasonId = useId()
   const display = (value: string | number) => (
     <bdi>{typeof value === "number" ? formatNumber(value, digits) : value}</bdi>
   )
@@ -162,9 +184,25 @@ export function ScreenPart({
       )
     case "button":
       return (
-        <Button type="button" onClick={() => act(item.action)}>
-          {display(item.label)}
-        </Button>
+        <>
+          <Button
+            type="button"
+            disabled={unavailable !== undefined}
+            aria-describedby={unavailable ? reasonId : undefined}
+            onClick={() => act(item.action)}
+          >
+            {display(item.label)}
+          </Button>
+          {unavailable && (
+            <p
+              id={reasonId}
+              role="status"
+              className="mt-2 text-sm text-muted-foreground"
+            >
+              {unavailable}
+            </p>
+          )}
+        </>
       )
     case "link":
       return (

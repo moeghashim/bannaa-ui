@@ -75,3 +75,44 @@ test("application fields and action", async ({ page }) => {
   await page.getByRole("button", { name: "إرسال الطلب" }).click()
   await expect(page.getByText("تمت تجربة الإجراء محليًا")).toBeVisible()
 })
+
+test("actions wait for completion and full validation", async ({ page }) => {
+  await page.goto("tests/generate-harness.html")
+  const send = page.getByRole("button", { name: "Send" })
+  for (const step of ["stream", "duplicate"]) {
+    await page.getByText(step, { exact: true }).click()
+    await send.evaluate((b) => (b as HTMLButtonElement).click())
+    await expect(page.locator("output")).toBeEmpty()
+    await expect(send).toBeVisible()
+    await expect(send).toBeDisabled()
+    await expect(send).toHaveAccessibleDescription(/.+/)
+  }
+})
+test("new generations reset answers and snapshots preserve them", async ({
+  page,
+}) => {
+  await page.goto("tests/generate-harness.html")
+  const answer = page.getByRole("textbox")
+  await page.getByText("partial", { exact: true }).click()
+  await answer.fill("original")
+  await page.getByText("stream", { exact: true }).click()
+  await expect(answer).toHaveValue("original")
+  await page.getByText("first", { exact: true }).click()
+  await page.getByText("Send").click()
+  await expect(page.locator("output")).toHaveText('["first",{"a":"original"}]')
+  await page.getByText("second", { exact: true }).click()
+  await page.getByText("Send").click()
+  await expect(page.locator("output")).toHaveText('["second",{"a":""}]')
+  await answer.fill("finished")
+  await page.getByText("partial", { exact: true }).click()
+  await expect(answer).toHaveValue("")
+  await answer.fill("interrupted")
+  await page.getByText("restart").click()
+  await expect(answer).toHaveValue("")
+  await page.getByText("first", { exact: true }).click()
+  for (const value of ["one", "two"]) {
+    await answer.fill(value)
+    await page.getByText("restart").click()
+    await expect(answer).toHaveValue("")
+  }
+})

@@ -1,12 +1,13 @@
 "use client"
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { useBannaa } from "@/components/bannaa"
 import {
   bounded,
   componentSchema,
   sectionSchema,
-  screenSchema,
+  screenEnvelope,
+  validateScreen,
   ScreenPart,
   type ScreenLabels,
 } from "./screen-catalogue"
@@ -20,10 +21,14 @@ function containsArray(value: unknown, key: string, max: number) {
     if (k !== key && (key !== "items" || k !== "layout")) return false
   return true
 }
-const envelope = screenSchema.extend({ sections: z.array(z.unknown()).max(8) })
+const envelope = screenEnvelope.extend({
+  sections: z.array(z.unknown()).max(8),
+})
 const section = sectionSchema.extend({ items: z.array(z.unknown()).max(12) })
 export type ScreenProps = {
   spec: unknown
+  /** Keep stable through the final snapshot. Change for each request, including identical screens or interrupted streams. */
+  generationId?: string | number
   streaming?: boolean
   labels?: Partial<ScreenLabels>
   onAction?: (action: string, values: Record<string, string>) => void
@@ -32,11 +37,41 @@ export function GeneratedScreen({
   spec,
   labels,
   onAction,
+  generationId,
   streaming = false,
 }: ScreenProps) {
   const { digits } = useBannaa()
   const form = useRef<HTMLFormElement>(null)
+  const complete = streaming ? null : validateScreen(spec)
+  // Preserve uncontrolled inputs through the last snapshot. A changed completed
+  // screen or the start of another stream gets a fresh form before commit.
+  const signature = streaming
+    ? null
+    : complete?.success
+      ? JSON.stringify(complete.data)
+      : "invalid"
+  const [previous, setPrevious] = useState({
+    signature,
+    generationId,
+    revision: 0,
+  })
+  if (
+    previous.signature !== signature ||
+    !Object.is(previous.generationId, generationId)
+  ) {
+    const reset =
+      !Object.is(previous.generationId, generationId) ||
+      previous.signature !== null
+    setPrevious({
+      signature,
+      generationId,
+      revision: previous.revision + Number(reset),
+    })
+  }
   const copy = {
+    pending: "سيُتاح هذا الإجراء بعد اكتمال الشاشة.",
+    blocked: "لا يمكن المتابعة لوجود خطأ في بيانات الشاشة.",
+    duplicate: "اسم الحقل مكرّر. اختر اسمًا مختلفًا لكل حقل.",
     invalid: "تعذّر عرض هذا الجزء. تحقّق من البيانات.",
     choose: "اختر من القائمة",
     table: "عرض كجدول",
@@ -51,7 +86,7 @@ export function GeneratedScreen({
     </p>
   )
   function act(action: string) {
-    if (!form.current || !onAction) return
+    if (!complete?.success || !form.current || !onAction) return
     const fields = Array.from(new FormData(form.current)).filter(([k]) =>
       k.startsWith("field-")
     )
@@ -64,9 +99,11 @@ export function GeneratedScreen({
     containsArray(spec, "sections", 8) ? spec : null
   )
   if (!parsed.success) return streaming ? null : invalid
+  const names = new Set<string>()
   const budget = { remaining: 64000 }
   return (
     <form
+      key={previous.revision}
       dir="rtl"
       className="grid min-w-0 gap-4 wrap-anywhere"
       ref={form}
@@ -92,8 +129,18 @@ export function GeneratedScreen({
                 const available = { ...budget }
                 const result =
                   bounded(raw, available) && componentSchema.safeParse(raw)
-                if (result && result.success)
+                if (result && result.success) {
+                  if ("name" in result.data) {
+                    if (names.has(result.data.name))
+                      return (
+                        <p key={j} role="status" className="text-destructive">
+                          {copy.duplicate}
+                        </p>
+                      )
+                    names.add(result.data.name)
+                  }
                   budget.remaining = available.remaining
+                }
                 return (
                   <div key={j} className="min-w-0">
                     {result && result.success ? (
@@ -107,6 +154,13 @@ export function GeneratedScreen({
                         digits={digits}
                         labels={copy}
                         act={act}
+                        unavailable={
+                          streaming
+                            ? copy.pending
+                            : complete?.success
+                              ? undefined
+                              : copy.blocked
+                        }
                       />
                     ) : streaming ? null : (
                       invalid

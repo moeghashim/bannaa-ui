@@ -92,3 +92,20 @@ test("limits, bad links and unknown elements fail safely", () => {
       true
     )
 })
+
+test("field names are unique across sections and field types", () => {
+  const input = { type: "input", name: "a", label: "First" }
+  const spec = {
+    sections: [
+      ...screen(input).sections,
+      ...screen({ ...input, type: "switch" }).sections,
+    ],
+  }
+  assert.equal(validateScreen(spec).success, false)
+  assert.match(systemPrompt, /unique across all sections/)
+  for (const streaming of [true, false]) {
+    const html = render(spec, streaming)
+    assert.equal(html.match(/name="field-a"/g)?.length, 1)
+    assert.match(html, /role="status"/)
+  }
+})
