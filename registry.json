@@ -300,6 +300,111 @@
           "target": "@components/orders-table.tsx"
         }
       ]
+    },
+    {
+      "name": "login",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/components/login.tsx",
+          "type": "registry:file",
+          "target": "@components/login.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:block",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "input",
+        "switch",
+        "dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/settings.tsx",
+          "type": "registry:file",
+          "target": "@components/settings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "invoice",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/components/invoice.tsx",
+          "type": "registry:file",
+          "target": "@components/invoice.tsx"
+        },
+        {
+          "path": "src/components/invoice.css",
+          "type": "registry:file",
+          "target": "@components/invoice.css"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/components/chat.tsx",
+          "type": "registry:file",
+          "target": "@components/chat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "states",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "path": "src/components/states.tsx",
+          "type": "registry:file",
+          "target": "@components/states.tsx"
+        }
+      ]
     }
   ]
 }
