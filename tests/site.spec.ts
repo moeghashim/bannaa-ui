@@ -253,6 +253,38 @@ test("site styles leave the dashboard top bar intact", async ({ page }) => {
   }
 })
 
+test("the menu stays in the same place on every page", async ({ page }) => {
+  for (const width of [1920, 1100, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    const places = new Set<string>()
+    for (const query of [
+      "",
+      "?generate",
+      "?components",
+      "?blocks",
+      "?dashboard",
+      "?dashboard=assistant",
+      "?themes",
+      "?install",
+    ]) {
+      await page.goto("./" + query)
+      await page.locator(".strip + *").waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      places.add(
+        await page.locator(".strip").evaluate((strip) =>
+          JSON.stringify(
+            [strip, ...strip.querySelectorAll("a, button")].map((item) => {
+              const { x, y, width, height } = item.getBoundingClientRect()
+              return [x, y, width, height].map(Math.round)
+            })
+          )
+        )
+      )
+    }
+    expect([...places], `at ${width}px`).toHaveLength(1)
+  }
+})
+
 test("dashboard Arabic order search", async ({ page }) => {
   await page.goto("./?dashboard")
   const search = page.getByRole("searchbox")
