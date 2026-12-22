@@ -34,6 +34,10 @@ const descriptions: Record<string, string> = {
     "إدارة الحساب وتفضيلات العرض.",
     "Account and display preferences."
   ),
+  assistant: t(
+    "مساعد يعرض رسومًا وجداول ونماذج تفاعلية.",
+    "Assistant with interactive charts, tables and forms."
+  ),
   chat: t("محادثة تدعم الردود المتدفقة.", "Chat with streaming replies."),
   "data-table": t(
     "جدول يدعم الفرز والتصفية والتحرير.",

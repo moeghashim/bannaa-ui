@@ -399,6 +399,34 @@
       ]
     },
     {
+      "name": "assistant",
+      "type": "registry:block",
+      "description": "مساعد يعرض رسومًا وجداول ونماذج تفاعلية داخل المحادثة.",
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/chat",
+        "moeghashim/bannaa-ui/generate",
+        "moeghashim/bannaa-ui/orders-table",
+        "message-scroller"
+      ],
+      "files": [
+        {
+          "path": "src/components/assistant-stream.ts",
+          "type": "registry:file",
+          "target": "@components/assistant-stream.ts"
+        },
+        {
+          "path": "src/components/assistant.tsx",
+          "type": "registry:file",
+          "target": "@components/assistant.tsx"
+        },
+        {
+          "path": "src/components/store-assistant.ts",
+          "type": "registry:file",
+          "target": "@components/store-assistant.ts"
+        }
+      ]
+    },
+    {
       "name": "chat",
       "type": "registry:block",
       "dependencies": [
