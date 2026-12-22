@@ -1,5 +1,5 @@
 .strip,
-.end,
+.site-footer,
 .public,
 .links,
 .start,
@@ -12,18 +12,24 @@
   gap: 1rem;
 }
 .strip,
-.end,
+.site-footer,
 .public {
   width: min(100% - 2rem, 74rem);
   margin-inline: auto;
 }
 .strip,
-.end {
+.site-footer {
   padding-block: 1rem;
   font-size: 0.94rem;
 }
 .strip {
   border-block-end: 1px solid var(--bd);
+}
+/* The dashboard fills the window, so the header and footer meet its edges. */
+.strip.wide,
+.site-footer.wide {
+  width: 100%;
+  padding-inline: 1.5rem;
 }
 .strip nav {
   display: flex;
@@ -41,7 +47,7 @@
 .strip a:hover,
 .strip a[aria-current]:not(:first-child),
 .public a,
-.end a:hover,
+.site-footer a:hover,
 .proof button:not([aria-pressed]) {
   text-decoration: underline;
   text-underline-offset: 0.32em;
@@ -79,7 +85,7 @@
   color: var(--on);
   background: var(--pr);
 }
-.end {
+.site-footer {
   border-block-start: 1px solid var(--bd);
   flex-wrap: wrap;
   margin-top: 3rem;
