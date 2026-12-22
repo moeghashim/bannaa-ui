@@ -82,6 +82,10 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
       )
       await page.reload()
       await ask(page, "add order")
+      // Measure settled colours, not a button halfway between two modes.
+      await page.evaluate(() =>
+        Promise.allSettled(document.getAnimations().map((a) => a.finished))
+      )
       const { violations } = await new AxeBuilder({ page })
         .withRules(["color-contrast"])
         .analyze()

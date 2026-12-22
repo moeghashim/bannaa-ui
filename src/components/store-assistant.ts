@@ -77,7 +77,7 @@ function answer(
   }
   if (has("مخزون", "نفاد", "stock", "inventory", "restock")) {
     const low = products
-      .filter((p) => p.stock <= 20)
+      .filter((p) => p.stock < 15)
       .sort((a, b) => a.stock - b.stock)
       .slice(0, 20)
     return low.length

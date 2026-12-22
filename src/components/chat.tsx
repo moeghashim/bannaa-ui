@@ -41,7 +41,7 @@ function Message({ text }: { text: string }) {
     ) : (
       part.split(/\r?\n/).map((paragraph, j) => (
         <p key={i + "-" + j} dir="auto" className="whitespace-pre-wrap">
-          <bdi>{paragraph}</bdi>
+          {paragraph}
         </p>
       ))
     )
@@ -136,7 +136,7 @@ export function ChatComposer({
               <Button
                 variant="outline"
                 key={s}
-                className="h-auto border-input wrap-anywhere whitespace-normal dark:bg-transparent"
+                className="h-auto border-input px-3 py-1.5 wrap-anywhere whitespace-normal dark:bg-transparent"
                 onClick={() => send(s)}
               >
                 <bdi>{s}</bdi>
@@ -159,7 +159,7 @@ export function ChatComposer({
         <Textarea
           className="max-h-32 dark:bg-transparent"
           ref={input}
-          dir="auto"
+          dir={draft ? "auto" : undefined}
           aria-label={t.input}
           placeholder={t.input}
           aria-invalid={invalid}

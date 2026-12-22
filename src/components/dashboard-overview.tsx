@@ -196,7 +196,11 @@ export function Overview({
       <div>
         <div className="ph">
           <h2>{t("أحدث الطلبات")}</h2>
-          <Button variant="outline" onClick={() => showOrders()}>
+          <Button
+            variant="outline"
+            className="b s"
+            onClick={() => showOrders()}
+          >
             {t("عرض كل الطلبات")}
           </Button>
         </div>

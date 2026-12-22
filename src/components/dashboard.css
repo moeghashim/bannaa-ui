@@ -16,7 +16,8 @@
   .lay {
     display: grid;
     grid-template-columns: 236px minmax(0, 1fr);
-    min-height: 100dvh;
+    /* A page with its own header sets --page-header to that header's height. */
+    min-height: calc(100dvh - var(--page-header, 0px));
   }
   svg.i {
     width: 18px;
@@ -68,13 +69,9 @@
   .sb {
     background: var(--sb);
     color: var(--sbt);
-    padding: 20px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
     border-inline-end: 1px solid var(--sbb);
     position: relative;
-    overflow: hidden;
+    overflow: clip;
   }
   .logo {
     display: flex;
@@ -140,6 +137,26 @@
     padding: 0 6px;
     border-radius: var(--rc);
     background: var(--sbh);
+  }
+  .sbi {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: calc(100dvh - var(--page-header, 0px));
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    overflow-y: auto;
+  }
+  .talk .top {
+    display: none;
+  }
+  .talk section[data-slot="assistant"] {
+    height: max(27rem, calc(100dvh - var(--page-header, 0px) - 8rem));
+    max-width: none;
+    /* Fill the page, but keep lines and charts readable on wide screens. */
+    padding-inline: max(1.25rem, calc((100% - 64rem) / 2));
   }
   .sb .foot {
     margin-top: auto;
@@ -642,7 +659,7 @@
     .lay {
       grid-template-columns: 64px minmax(0, 1fr);
     }
-    .sb {
+    .sbi {
       padding: 18px 10px;
     }
     .logo {
@@ -688,12 +705,16 @@
       min-height: 0;
     }
     .sb {
-      flex-direction: row;
-      padding: 10px 14px;
-      align-items: center;
-      gap: 12px;
       border: 0;
       border-block-end: 1px solid var(--sbb);
+    }
+    .sbi {
+      position: static;
+      height: auto;
+      padding: 10px 14px;
+    }
+    .talk section[data-slot="assistant"] {
+      height: max(27rem, calc(100dvh - var(--page-header, 0px) - 11rem));
     }
     .nav {
       flex-direction: row;

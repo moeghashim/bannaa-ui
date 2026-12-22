@@ -22,8 +22,8 @@ export function ReportTable({
   t: Translate
 }) {
   const data = [
-    ...daily.map((p) => ({ ...p, kind: t("اليوم") })),
-    ...cities.map((p) => ({ ...p, kind: t("المدينة") })),
+    ...daily.map((p) => ({ ...p, kind: t("يوم") })),
+    ...cities.map((p) => ({ ...p, kind: t("مدينة") })),
   ]
   const headers = [
     t("التصنيف"),
@@ -49,7 +49,7 @@ export function ReportTable({
     <div>
       <div className="ph">
         <h2>{t("تفاصيل المبيعات (ر.س)")}</h2>
-        <Button variant="outline" onClick={download}>
+        <Button variant="outline" className="b s" onClick={download}>
           {t("تنزيل CSV")}
         </Button>
       </div>

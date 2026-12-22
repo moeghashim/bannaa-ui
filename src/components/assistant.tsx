@@ -121,6 +121,7 @@ export function Assistant({
   const last = history.at(-1)
   return (
     <section
+      data-slot="assistant"
       dir="rtl"
       className="mx-auto flex h-[min(50rem,84dvh)] max-h-full min-h-80 w-full max-w-4xl min-w-0 flex-col gap-3 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-border sm:p-5"
     >
@@ -163,7 +164,7 @@ export function Assistant({
                       <Button
                         key={s}
                         variant="outline"
-                        className="h-auto border-input whitespace-normal dark:bg-transparent"
+                        className="h-auto border-input px-3 py-1.5 whitespace-normal dark:bg-transparent"
                         onClick={() => send(s)}
                       >
                         <bdi>{s}</bdi>

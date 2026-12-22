@@ -31,6 +31,22 @@ createRoot(document.getElementById("root")!).render(
 
 Set `<html lang="ar" dir="rtl">` in the document for the first paint. In Next.js, add `suppressHydrationWarning` to that element and put the provider first inside the body. Replace any existing theme provider so only one controls dark mode. For a strict content security policy, pass the script nonce via `nonce`.
 
+## Dashboard pages
+
+`<Dashboard />` works without a router. It has eight pages: `home`, `assistant`, `orders`, `products`, `customers`, `invoices`, `reports` and `settings`. They share one in-memory demo store in `dashboard-store.ts`, so replace that hook with your own data.
+
+To give each page its own address, pass three props. Menu items become real links that open in new tabs.
+
+```tsx
+<Dashboard
+  page={page}
+  onPageChange={(page) => navigate("/store/" + page)}
+  href={(page) => "/store/" + page}
+/>
+```
+
+If your app has its own header above the dashboard, set `--page-header` to its height on `:root`, so the sidebar and chat fit the remaining space.
+
 ## Add a theme later
 
 ```sh
@@ -81,7 +97,7 @@ Override Arabic copy with `labels`, or with `title`, `description` and `action` 
 
 ## Interactive assistant
 
-Install `assistant` and render `<Assistant respond={respond} onAction={handleAction} />` inside `BannaaProvider`. For a local demo use `createStoreResponder(() => ({ orders, products, cities, daily }), { digits, calendar })` from `@/components/store-assistant`. Supply the current snapshot on each request. The demo marks stock at or below 20% as low. Catalogue limits cap the display at 30 orders, 20 product choices and 40 chart points.
+Install `assistant` and render `<Assistant respond={respond} onAction={handleAction} />` inside `BannaaProvider`. For a local demo use `createStoreResponder(() => ({ orders, products, cities, daily }), { digits, calendar })` from `@/components/store-assistant`. Supply the current snapshot on each request. The demo marks stock below 15% as low. Catalogue limits cap the display at 30 orders, 20 product choices and 40 chart points.
 
 To connect a model, replace only `respond`. This example assumes a model gateway that accepts a system instruction and history, and streams newline-delimited JSON. Each line is either `{"type":"text","text":"…"}` (append) or `{"type":"screen","spec":{…}}` (replace the current screen). Adapt the server to your provider's event format. Keep the key and gateway URL in server configuration. Authenticate requests, cap request sizes and remove sensitive data before forwarding history.
 

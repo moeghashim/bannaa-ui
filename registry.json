@@ -7,9 +7,7 @@
       "name": "arabic",
       "type": "registry:lib",
       "dependencies": [],
-      "registryDependencies": [
-        "moeghashim/bannaa-ui/hijri"
-      ],
+      "registryDependencies": ["moeghashim/bannaa-ui/hijri"],
       "files": [
         {
           "path": "src/lib/arabic.ts",
@@ -21,10 +19,7 @@
     {
       "name": "theme-bannaa",
       "type": "registry:theme",
-      "dependencies": [
-        "@fontsource/baloo-bhaijaan-2",
-        "@fontsource/dm-sans"
-      ],
+      "dependencies": ["@fontsource/baloo-bhaijaan-2", "@fontsource/dm-sans"],
       "registryDependencies": [],
       "files": [
         {
@@ -78,9 +73,7 @@
     {
       "name": "theme-zellij",
       "type": "registry:theme",
-      "dependencies": [
-        "@fontsource/alexandria"
-      ],
+      "dependencies": ["@fontsource/alexandria"],
       "registryDependencies": [],
       "files": [
         {
@@ -142,9 +135,7 @@
       "name": "chart-line",
       "type": "registry:component",
       "dependencies": [],
-      "registryDependencies": [
-        "moeghashim/bannaa-ui/sales-chart"
-      ],
+      "registryDependencies": ["moeghashim/bannaa-ui/sales-chart"],
       "files": [
         {
           "path": "src/components/chart-line.tsx",
@@ -157,9 +148,7 @@
       "name": "chart-bar",
       "type": "registry:component",
       "dependencies": [],
-      "registryDependencies": [
-        "moeghashim/bannaa-ui/sales-chart"
-      ],
+      "registryDependencies": ["moeghashim/bannaa-ui/sales-chart"],
       "files": [
         {
           "path": "src/components/chart-bar.tsx",
@@ -171,9 +160,7 @@
     {
       "name": "dashboard",
       "type": "registry:block",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/chart-line",
         "moeghashim/bannaa-ui/orders-table",
@@ -181,7 +168,8 @@
         "dialog",
         "moeghashim/bannaa-ui/chart-bar",
         "moeghashim/bannaa-ui/invoice",
-        "moeghashim/bannaa-ui/settings"
+        "moeghashim/bannaa-ui/settings",
+        "moeghashim/bannaa-ui/assistant"
       ],
       "files": [
         {
@@ -218,6 +206,11 @@
           "path": "src/components/dashboard-overview.tsx",
           "type": "registry:file",
           "target": "@components/dashboard-overview.tsx"
+        },
+        {
+          "path": "src/components/dashboard-assistant.tsx",
+          "type": "registry:file",
+          "target": "@components/dashboard-assistant.tsx"
         }
       ]
     },
@@ -229,9 +222,7 @@
         "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react"
       ],
-      "registryDependencies": [
-        "moeghashim/bannaa-ui/start"
-      ],
+      "registryDependencies": ["moeghashim/bannaa-ui/start"],
       "files": [
         {
           "path": "src/components/data-table/cells.tsx",
@@ -336,9 +327,7 @@
     {
       "name": "login",
       "type": "registry:block",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "card",
@@ -376,9 +365,7 @@
     {
       "name": "invoice",
       "type": "registry:block",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "card",
@@ -429,9 +416,7 @@
     {
       "name": "chat",
       "type": "registry:block",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "card",
@@ -449,9 +434,7 @@
     {
       "name": "states",
       "type": "registry:block",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "card",
@@ -470,9 +453,7 @@
       "name": "generate",
       "type": "registry:component",
       "description": "Render validated Arabic screen specs, including streaming snapshots.",
-      "dependencies": [
-        "zod@^4"
-      ],
+      "dependencies": ["zod@^4"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/chart-line",
         "moeghashim/bannaa-ui/chart-bar",
@@ -523,10 +504,7 @@
     {
       "name": "date-picker",
       "type": "registry:component",
-      "dependencies": [
-        "lucide-react",
-        "@ui-sdk/react@0.1.0-beta.26"
-      ],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "moeghashim/bannaa-ui/hijri",

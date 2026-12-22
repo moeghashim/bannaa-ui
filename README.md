@@ -44,7 +44,8 @@ Set `<html lang="ar" dir="rtl">` and wrap your app in `BannaaProvider` from `@/c
 | --- | --- |
 | [Arabic search, dates, digits and plurals](https://moeghashim.github.io/bannaa-ui/) | [Arabic helpers](docs/guide.md#arabic-helpers-and-charts) |
 | [Components, charts and date picker](https://moeghashim.github.io/bannaa-ui/?components) | [Umm al-Qura coverage](docs/guide.md#hijri-dates) · [Component checks and limits](docs/component-status.md) |
-| [Store dashboard](https://moeghashim.github.io/bannaa-ui/?dashboard) | [Sortable, editable data table](docs/guide.md#data-table) |
+| [Store dashboard](https://moeghashim.github.io/bannaa-ui/?dashboard) with orders, products, customers, invoices, reports and settings | [Pages and links](docs/guide.md#dashboard-pages) · [Sortable, editable data table](docs/guide.md#data-table) |
+| [Assistant that answers with charts, tables and forms](https://moeghashim.github.io/bannaa-ui/?dashboard=assistant) | [Connect your model](docs/guide.md#interactive-assistant) |
 | [Login, settings, invoice, chat and states](https://moeghashim.github.io/bannaa-ui/?blocks) | [Block APIs](docs/guide.md#arabic-screens) |
 
 ## For coding agents
@@ -54,6 +55,16 @@ Give your agent [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and 
 ## Make a theme
 
 [Preview and download a theme](https://moeghashim.github.io/bannaa-ui/?themes). After installing the JSON, import its CSS and register its name with `<BannaaProvider themes={["acme"]} defaultTheme="acme">`. A saved preference takes priority. [CLI, contrast checks and setup](docs/guide.md#make-a-theme).
+
+## Chat that answers with UI
+
+[![The assistant answering an Arabic question with a bar chart of sales by city](.github/assets/assistant.png)](https://moeghashim.github.io/bannaa-ui/?dashboard=assistant)
+
+```sh
+npx shadcn@latest add moeghashim/bannaa-ui/assistant
+```
+
+[Try it](https://moeghashim.github.io/bannaa-ui/?dashboard=assistant): ask about sales, late orders or stock, or add an order from the chat. The demo computes its replies from the store data on the page, with no AI model and no API key. To use your own model, replace one function, `respond`. [Server route and setup](docs/guide.md#interactive-assistant).
 
 ## Generate screens
 

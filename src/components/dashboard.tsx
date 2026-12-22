@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { Sparkles, Store, Search, Bell, Plus } from "lucide-react"
+import { Store, Search, Bell, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -16,18 +16,10 @@ import { Orders, day, type Translate } from "./orders-table"
 import { Overview } from "./dashboard-overview"
 import "./dashboard.css"
 import { Products, Customers, Invoices, Preferences } from "./dashboard-pages"
-import { useDashboardStore, type DashboardStore } from "./dashboard-store"
+import { StoreAssistant } from "./dashboard-assistant"
+import { useDashboardStore } from "./dashboard-store"
 import { nav, dashboardTitle, type DashboardPage } from "./dashboard-nav"
 export type { DashboardPage } from "./dashboard-nav"
-
-function AssistantPlaceholder({ t }: { store: DashboardStore; t: Translate }) {
-  return (
-    <section className="pn flex items-center gap-3">
-      <Sparkles />
-      {t("المساعد قيد الإعداد")}
-    </section>
-  )
-}
 
 export function Dashboard({
   page: controlled,
@@ -81,6 +73,11 @@ export function Dashboard({
   const [filter, setFilter] = useState("")
   const [open, setOpen] = useState(false)
   const [error, setError] = useState("")
+  function showOrders(status = "") {
+    search("")
+    setFilter(status)
+    navigate("orders")
+  }
   const searchBox = useRef<HTMLInputElement>(null)
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
@@ -95,7 +92,12 @@ export function Dashboard({
         return
       if (e.code === "Slash") {
         e.preventDefault()
-        searchBox.current?.focus()
+        // The assistant page has no search box, so go to the page that does.
+        if (page === "assistant") {
+          searching.current = true
+          showOrders()
+        }
+        requestAnimationFrame(() => searchBox.current?.focus())
       }
       if (e.code === "KeyN") {
         e.preventDefault()
@@ -105,90 +107,92 @@ export function Dashboard({
     }
     document.addEventListener("keydown", shortcut)
     return () => document.removeEventListener("keydown", shortcut)
-  }, [open])
-  function showOrders(status = "") {
-    search("")
-    setFilter(status)
-    navigate("orders")
-  }
+  })
   return (
     <div data-slot="dashboard" className="app" dir="rtl" lang="ar">
       <div className="cq">
         <div className="lay">
           <aside data-slot="sidebar" className="sb">
-            <div className="logo">
-              <Store />
-              <b>{t("متجر سدرة")}</b>
-            </div>
-            <nav
-              ref={sidebar}
-              className="nav"
-              aria-label={t("القائمة الرئيسية")}
-            >
-              {nav.map(([Icon, label, target]) => {
-                const content = (
-                  <>
-                    <Icon />
-                    <span>{t(label)}</span>
-                    {target === "orders" && (
-                      <span className="ct">
-                        {n(
-                          orders.filter(
-                            (o) => o.st !== "done" && o.st !== "off"
-                          ).length
-                        )}
-                      </span>
-                    )}
-                  </>
-                )
-                const props = {
-                  "aria-current":
-                    target === page ? ("page" as const) : undefined,
-                }
-                function go() {
-                  setLow(false)
-                  select(undefined)
-                  if (target === "orders") showOrders()
-                  else navigate(target)
-                }
-                return href ? (
-                  <a
-                    key={target}
-                    {...props}
-                    href={href(target)}
-                    onClick={(e) => {
-                      if (
-                        e.button ||
-                        e.ctrlKey ||
-                        e.metaKey ||
-                        e.shiftKey ||
-                        e.altKey
-                      )
-                        return
-                      e.preventDefault()
-                      go()
-                    }}
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <Button key={target} {...props} variant="ghost" onClick={go}>
-                    {content}
-                  </Button>
-                )
-              })}
-            </nav>
-            <div className="foot">
-              <div className="me">
-                <span className="av">{Array.from(name)[0]}</span>
-                <span>
-                  <bdi>{name}</bdi>
-                  <span>{t("مديرة المتجر")}</span>
-                </span>
+            <div className="sbi">
+              <div className="logo">
+                <Store />
+                <b>{t("متجر سدرة")}</b>
+              </div>
+              <nav
+                ref={sidebar}
+                className="nav"
+                aria-label={t("القائمة الرئيسية")}
+              >
+                {nav.map(([Icon, label, target]) => {
+                  const content = (
+                    <>
+                      <Icon />
+                      <span>{t(label)}</span>
+                      {target === "orders" && (
+                        <span className="ct">
+                          {n(
+                            orders.filter(
+                              (o) => o.st !== "done" && o.st !== "off"
+                            ).length
+                          )}
+                        </span>
+                      )}
+                    </>
+                  )
+                  const props = {
+                    "aria-current":
+                      target === page ? ("page" as const) : undefined,
+                  }
+                  function go() {
+                    setLow(false)
+                    select(undefined)
+                    if (target === "orders") showOrders()
+                    else navigate(target)
+                  }
+                  return href ? (
+                    <a
+                      key={target}
+                      {...props}
+                      href={href(target)}
+                      onClick={(e) => {
+                        if (
+                          e.button ||
+                          e.ctrlKey ||
+                          e.metaKey ||
+                          e.shiftKey ||
+                          e.altKey
+                        )
+                          return
+                        e.preventDefault()
+                        go()
+                      }}
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <Button
+                      key={target}
+                      {...props}
+                      variant="ghost"
+                      onClick={go}
+                    >
+                      {content}
+                    </Button>
+                  )
+                })}
+              </nav>
+              <div className="foot">
+                <div className="me">
+                  <span className="av">{Array.from(name)[0]}</span>
+                  <span>
+                    <bdi>{name}</bdi>
+                    <span>{t("مديرة المتجر")}</span>
+                  </span>
+                </div>
               </div>
             </div>
           </aside>
-          <main className="main">
+          <main className={"main" + (page === "assistant" ? " talk" : "")}>
             <div className="top">
               <div className="srch">
                 <Search />
@@ -355,7 +359,12 @@ export function Dashboard({
             )}
             {visited && (
               <div hidden={page !== "assistant"} inert={page !== "assistant"}>
-                <AssistantPlaceholder store={store} t={t} />
+                <StoreAssistant
+                  store={store}
+                  t={t}
+                  navigate={navigate}
+                  showOrders={showOrders}
+                />
               </div>
             )}
           </main>

@@ -60,7 +60,7 @@ export function Products({
     <>
       <Button
         variant={low ? "default" : "outline"}
-        className="justify-self-start"
+        className={"b s justify-self-start" + (low ? " p" : "")}
         aria-pressed={low}
         onClick={() => setLow(!low)}
       >
@@ -110,8 +110,7 @@ export function Products({
             accessor: () => "",
             cell: (p) => (
               <Button
-                size="sm"
-                className="pointer-events-auto"
+                className="b s pointer-events-auto"
                 variant="outline"
                 onClick={() => store.restock(p.id)}
               >
@@ -141,6 +140,7 @@ export function Customers({
           </h2>
           <Button
             variant="outline"
+            className="b s"
             onClick={() => {
               select(undefined)
               setFilter("")
@@ -221,13 +221,17 @@ export function Invoices({ store, t }: Props) {
     return (
       <>
         <div className="ph">
-          <Button variant="outline" onClick={() => select(undefined)}>
+          <Button
+            variant="outline"
+            className="b s"
+            onClick={() => select(undefined)}
+          >
             {t("كل الفواتير")}
           </Button>
           {store.paid.has(order.id) ? (
             <span role="status">{t("مدفوعة")}</span>
           ) : (
-            <Button onClick={() => store.markPaid(order.id)}>
+            <Button className="b s p" onClick={() => store.markPaid(order.id)}>
               {t("تحديد كمدفوعة")}
             </Button>
           )}
@@ -290,6 +294,11 @@ export function Invoices({ store, t }: Props) {
           header: t("الحالة"),
           type: "text",
           accessor: (o) => t(store.paid.has(o.id) ? "مدفوعة" : "غير مدفوعة"),
+          cell: (o) => (
+            <span className={"bdg " + (store.paid.has(o.id) ? "ok" : "wa")}>
+              {t(store.paid.has(o.id) ? "مدفوعة" : "غير مدفوعة")}
+            </span>
+          ),
         },
       ]}
     />
