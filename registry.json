@@ -7,7 +7,9 @@
       "name": "arabic",
       "type": "registry:lib",
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/hijri"
+      ],
       "files": [
         {
           "path": "src/lib/arabic.ts",
@@ -452,6 +454,11 @@
           "path": "src/lib/hijri.ts",
           "type": "registry:file",
           "target": "@lib/hijri.ts"
+        },
+        {
+          "path": "src/lib/hijri-data.ts",
+          "type": "registry:file",
+          "target": "@lib/hijri-data.ts"
         }
       ]
     },

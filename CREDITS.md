@@ -128,4 +128,8 @@ The login, invoice, chat and state blocks use [Lucide](https://lucide.dev/) icon
 
 ## Hijri dates
 
-The picker uses [Lucide](https://lucide.dev/license) icons (ISC). Conversion uses the platform’s Intl calendar data. Reference dates in tests come from [Today’s Islamic Date, Umm al-Qura month starts](https://todaysislamicdate.com/en/umm-al-qura/).
+The picker uses [Lucide](https://lucide.dev/license) icons (ISC).
+
+- The embedded month lengths come from [HijriDate 2.3.0](https://github.com/dralshehri/hijridate/blob/v2.3.0/src/hijridate/ummalqura.py) by Mohammed Alshehri (MIT). Its [source notes](https://hijridate.readthedocs.io/en/stable/benchmarking.html) cover KFUPM, the comparative calendar books and [KACST](https://www.ummulqura.org.sa/en).
+- The generator verifies every month boundary against [R.H. van Gent’s Utrecht University converter](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_converter.htm).
+- The test reference comes from [.NET 10 UmAlQuraCalendar](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.CoreLib/src/System/Globalization/UmAlQuraCalendar.cs) (MIT, .NET Foundation and Contributors). Both generated files include their licence notices.

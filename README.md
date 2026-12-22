@@ -182,4 +182,8 @@ The `date-picker` item includes `hijri`. Use `<DatePicker onValueChange={save} /
 
 The picker follows Bannaa settings. Override `calendar`, `digits`, `locale`, `labels` or `showCalendarToggle`. Set ISO `min`, `max` and `today`, or pass a `disabled(date)` predicate. Weeks start on Sunday (`weekStartsOn={0}`) and `weekend` defaults to Friday and Saturday ([5, 6]). Use Page Up and Page Down for months, with Shift for years.
 
-The standalone `hijri` item uses Intl Umm al-Qura data for AH 1300–1600 (1882-11-12 through 2174-11-25). Invalid or unsupported dates throw RangeError. `toHijri(iso)` returns { year, month, day } and `fromHijri(date)` reverses it. `addHijriMonths(date, n)` and `addHijriYears(date, n)` clamp the day. `hijriMonthLength(year, month)` counts days and `hijriMonthGrid(year, month, weekStartsOn)` returns weeks of ISO dates padded with nulls.
+The standalone `hijri` item covers AH 1356–1500 (1937-03-14 through 2077-11-16). Conversion throws `RangeError` outside this interval. The picker limits navigation to it and `formatDate` displays an em dash (—) for unsupported Hijri dates.
+
+We use [HijriDate’s published sources](https://hijridate.readthedocs.io/en/stable/benchmarking.html), checked against [R.H. van Gent’s calendar](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_converter.htm). These are the KFUPM comparison table for AH 1356–1411, official comparative calendars for 1412–1450 and KACST data for 1451–1500. Published sources differ before AH 1401 and for Muharram 1401. We follow HijriDate and van Gent, including the recorded 28 days of Shaʿban 1364.
+
+ `toHijri(iso)` returns { year, month, day } and `fromHijri(date)` reverses it. `addHijriMonths(date, n)` and `addHijriYears(date, n)` clamp the day. `hijriMonthLength(year, month)` counts days and `hijriMonthGrid(year, month, weekStartsOn)` returns weeks of ISO dates padded with nulls.
