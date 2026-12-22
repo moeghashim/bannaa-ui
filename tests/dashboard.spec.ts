@@ -225,8 +225,21 @@ test("the chat title, messages and input share the same edges", async ({
   await composer.fill("المبيعات حسب المدينة")
   await composer.press("Enter")
   await expect(chat.locator("form [data-slot=card] svg").first()).toBeVisible()
-  for (const width of [1920, 1360, 390]) {
+  // The last run stands in for systems whose scrollbars take up space.
+  for (const [width, scrollbar] of [
+    [1920, 0],
+    [1360, 0],
+    [390, 0],
+    [1360, 11],
+  ]) {
     await page.setViewportSize({ width, height: 900 })
+    if (scrollbar)
+      await chat
+        .locator("[data-slot=message-scroller-viewport]")
+        .evaluate((el: HTMLElement, size) => {
+          el.style.scrollbarWidth = "none"
+          el.style.borderInlineEnd = `${size}px solid transparent`
+        }, scrollbar)
     const edges = await chat.evaluate((root) => {
       const box = (el: Element) => el.getBoundingClientRect()
       const card = box(root)
