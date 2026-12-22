@@ -80,6 +80,8 @@ const columns: RecordColumn<Row>[] = [
     accessor: (r) => r.amount,
     editable: true,
     aggregate: "sum",
+    width:
+      Number(new URLSearchParams(location.search).get("amount")) || undefined,
   },
   {
     id: "city",
