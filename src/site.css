@@ -226,6 +226,8 @@
   cursor: pointer;
 }
 .proof bdi {
+  /* Numbers are left to right but still start on the page's own side. */
+  justify-content: start;
   font-size: 1.25rem;
   font-weight: bold;
 }

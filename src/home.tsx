@@ -9,6 +9,7 @@ import {
   Command,
   CopyButton,
   command,
+  createApp,
   href,
   repo,
   t,
@@ -29,6 +30,12 @@ const agent =
   " " +
   repo +
   "/blob/main/skills/bannaa-ui/SKILL.md\n" +
+  t("مشروع جديد", "New project") +
+  ": " +
+  createApp +
+  "\n" +
+  t("مشروع قائم", "Existing project") +
+  ": " +
   command("start")
 function Demo() {
   const { theme, mode } = useBannaa()
@@ -226,11 +233,24 @@ function Proof() {
 }
 export default function Home() {
   const { theme, mode, update } = useBannaa()
+  const [fresh, setFresh] = useState(true)
   return (
     <main className="public">
       <Demo />
       <section className="start">
-        <Command item="start" />
+        <div
+          className="examples"
+          role="group"
+          aria-label={t("نوع المشروع", "Project type")}
+        >
+          <button aria-pressed={fresh} onClick={() => setFresh(true)}>
+            {t("مشروع جديد", "New project")}
+          </button>
+          <button aria-pressed={!fresh} onClick={() => setFresh(false)}>
+            {t("مشروع قائم", "Existing project")}
+          </button>
+        </div>
+        <Command item="start" value={fresh ? createApp : undefined} />
         <CopyButton
           value={agent}
           label={t("للمساعد البرمجي", "For your agent")}

@@ -28,6 +28,7 @@ export function GeneratePage({
   const [step, setStep] = useState(1)
   const [edit, setEdit] = useState<string>()
   const [status, setStatus] = useState("")
+  const [run, setRun] = useState(0)
   const { prompt, sections } = recordings[index]
   const total = sections.reduce((sum, s) => sum + s.items.length, 0)
   const playing = edit === undefined && step < total
@@ -39,6 +40,7 @@ export function GeneratePage({
   }, [playing, step, index])
   function replay(i: number) {
     select(i)
+    setRun((n) => n + 1)
     setStep(1)
     setEdit(undefined)
     setStatus("")
@@ -92,7 +94,7 @@ export function GeneratePage({
           <p role="alert">{t.invalid}</p>
         ) : (
           <GeneratedScreen
-            key={index}
+            generationId={run}
             spec={spec}
             streaming={playing}
             onAction={() => setStatus(t.action)}

@@ -1,5 +1,5 @@
 import { items } from "../registry.json"
-import { Command, t } from "./site-tools"
+import { Command, createApp, t } from "./site-tools"
 const descriptions: Record<string, string> = {
   start: t(
     "إعدادات اللغة والسمات والخطوط المحلية.",
@@ -80,11 +80,28 @@ export default function Install() {
       <h1>{t("التثبيت", "Install")}</h1>
       <p>
         {t(
-          "نفّذ الأمر في مشروع يدعم الكتابة من اليمين إلى اليسار ويستخدم",
-          "Run in an RTL project using"
+          "ابدأ بتطبيق جديد، أو أضف ما تحتاج إليه إلى مشروع يدعم الكتابة من اليمين إلى اليسار ويستخدم",
+          "Start a new app, or add what you need to an RTL project using"
         )}{" "}
         <bdi>shadcn/ui · UI SDK · Tailwind CSS 4</bdi>
       </p>
+      <section>
+        <h2>{t("مشروع جديد", "New project")}</h2>
+        <article>
+          <div>
+            <strong>
+              <bdi>Vite</bdi>
+            </strong>
+            <p>
+              {t(
+                "أنشئ تطبيقًا جديدًا يتضمّن لوحة التحكم.",
+                "Create a new app with the dashboard included."
+              )}
+            </p>
+          </div>
+          <Command item="dashboard" value={createApp} />
+        </article>
+      </section>
       {groups.map((title, i) => (
         <section key={title}>
           <h2>{title}</h2>

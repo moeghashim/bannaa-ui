@@ -54,7 +54,7 @@ Open the [component guide](https://moeghashim.github.io/bannaa-ui/?components) t
 - Give `ChartLine` or `ChartBar` ordered data as `{ label, current, previous? }[]`. Pass a descriptive `title` for the plot and table. Time starts on the left. Use `timeDirection="rtl"` to put the first item on the right. Legends, tooltips and tables stay RTL.
 - In this repo, run `npm ci`, `npx playwright install chromium`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `bash tests/install.sh`. Set `BASE_PATH` to change the site path from `/bannaa-ui/`.
 
-**Pre-merge verification.** GitHub item names above resolve from main after merge. We ran the install commands with local registry JSON in place of those names. We also installed `theme-terminal#foundation` from GitHub. The unqualified GitHub installs have not been verified yet.
+**Verified installs.** On 22 December 2026 we ran the new Vite project command above, added `theme-terminal` and built the app, all from GitHub with no local files. `tests/install.sh` installs every registry item from a checkout into a clean project and builds it.
 
 ## Data table
 
@@ -138,7 +138,7 @@ import { GeneratedScreen } from "@/components/generate"
 />
 ```
 
-Pass `streaming` while replacing the spec with successive partial objects. Incomplete parts stay hidden until the stream ends. Override messages with `labels`. Actions receive named form strings using browser form semantics, so unchecked switches are omitted. Validate permissions and values on the server. Keep untrusted screens separate from sensitive forms.
+Pass `streaming` while replacing the spec with successive partial objects. Incomplete parts stay hidden and actions stay disabled until the stream ends and the whole screen validates. Give each request its own `generationId` and keep it stable through the final snapshot, so answers survive streaming but never carry over to the next screen. Field names must be unique across the screen. Override messages with `labels`. Actions receive named form strings using browser form semantics, so unchecked switches are omitted. Validate permissions and values on the server. Keep untrusted screens separate from sensitive forms.
 
 The screen-catalogue module exports `ScreenSpec`, `catalogue`, `screenSchema`, `screenJSONSchema`, `validateScreen` and `systemPrompt`. Add a schema and its matching render case there. Use validateScreen for untrusted JSON. It checks resource limits before schema validation. Limit request sizes before parsing.
 

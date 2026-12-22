@@ -22,15 +22,21 @@ Each link opens the live preview in that theme. Every theme has light and dark m
 
 ## Start with one command
 
-In a shadcn project using UI SDK, RTL and Tailwind CSS 4, install the provider, Arabic helpers, local fonts and all four themes.
+**New project.** This creates a Vite app in `demo` with the dashboard, Arabic helpers, local fonts and all four themes.
+
+```sh
+npx shadcn@latest init -t vite -b ui-sdk --rtl -d -y -n demo --no-monorepo moeghashim/bannaa-ui/dashboard
+```
+
+Then [paste the entry point](docs/guide.md#run-the-dashboard) and run `npm run dev`.
+
+**Existing project** using shadcn, UI SDK, RTL and Tailwind CSS 4
 
 ```sh
 npx shadcn@latest add moeghashim/bannaa-ui/start
 ```
 
-Set `<html lang="ar" dir="rtl">` and wrap your app in `BannaaProvider` from `@/components/bannaa`. The CLI leaves your entry point alone. [Start a new Vite project or wire up Next.js](docs/guide.md#run-the-dashboard).
-
-**Before publication** we tested local registry JSON and the GitHub item `theme-terminal#foundation`. Unqualified GitHub installs still need verification on main. UI SDK is in beta. [Tested versions and verification details](docs/guide.md#arabic-helpers-and-charts).
+Set `<html lang="ar" dir="rtl">` and wrap your app in `BannaaProvider` from `@/components/bannaa`. UI SDK is in beta. [Tested versions and Next.js notes](docs/guide.md#run-the-dashboard).
 
 ## What’s inside
 

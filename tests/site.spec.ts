@@ -184,7 +184,17 @@ test("English, settings, Arabic interactions and copy", async ({
     "أنشئ شاشة لحجز موعد في العيادة مع عرض الفترات المتاحة."
   )
   await page.getByRole("button", { name: "For your agent" }).click()
-  expect(await clipboard()).toMatch(/llms.txt.*SKILL.md\nnpx shadcn/)
+  expect(await clipboard()).toMatch(
+    /llms.txt.*SKILL.md\n.*npx shadcn@latest init .*dashboard\n.*start$/
+  )
+  await page.locator(".command button").click()
+  expect(await clipboard()).toMatch(
+    /shadcn@latest init .*bannaa-ui\/dashboard$/
+  )
+  await page
+    .locator(".start")
+    .getByRole("button", { name: /مشروع قائم|Existing project/ })
+    .click()
   await page.locator(".command button").click()
   expect(await clipboard()).toMatch(/bannaa-ui\/start$/)
   await page.getByRole("searchbox").fill("احمد")

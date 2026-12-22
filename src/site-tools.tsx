@@ -9,6 +9,9 @@ export const href = (page: string) =>
 export const repo = "https://github.com/moeghashim/bannaa-ui"
 export const command = (item: string) =>
   "npx shadcn@latest add moeghashim/bannaa-ui/" + item
+/** Creates a Vite app with the dashboard, so it needs no existing project. */
+export const createApp =
+  "npx shadcn@latest init -t vite -b ui-sdk --rtl -d -y -n demo --no-monorepo moeghashim/bannaa-ui/dashboard"
 export const themeNames: Record<string, string> = {
   bannaa: t("بنّاء", "Bannaa"),
   terminal: t("طرفية", "Terminal"),
@@ -41,11 +44,17 @@ export function CopyButton({
     </Button>
   )
 }
-export function Command({ item }: { item: string }) {
+export function Command({
+  item,
+  value = command(item),
+}: {
+  item: string
+  value?: string
+}) {
   return (
     <div className="command">
-      <bdi dir="ltr">{command(item)}</bdi>
-      <CopyButton value={command(item)} />
+      <bdi dir="ltr">{value}</bdi>
+      <CopyButton value={value} />
     </div>
   )
 }
