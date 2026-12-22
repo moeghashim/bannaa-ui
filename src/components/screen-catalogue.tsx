@@ -213,10 +213,15 @@ export function ScreenPart({
     case "input":
     case "textarea": {
       const Control = item.type === "input" ? Input : Textarea
+      // Digits alone read as left to right, so keep them under their label.
       return (
         <Label className="grid gap-2">
           {display(item.label)}
-          <Control dir="auto" name={"field-" + item.name} />
+          <Control
+            dir="auto"
+            className="text-right"
+            name={"field-" + item.name}
+          />
         </Label>
       )
     }

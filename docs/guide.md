@@ -31,6 +31,22 @@ createRoot(document.getElementById("root")!).render(
 
 Set `<html lang="ar" dir="rtl">` in the document for the first paint. In Next.js, add `suppressHydrationWarning` to that element and put the provider first inside the body. Replace any existing theme provider so only one controls dark mode. For a strict content security policy, pass the script nonce via `nonce`.
 
+## Dashboard pages
+
+`<Dashboard />` works without a router. It has eight pages: `home`, `assistant`, `orders`, `products`, `customers`, `invoices`, `reports` and `settings`. They share one in-memory demo store in `dashboard-store.ts`, so replace that hook with your own data.
+
+To give each page its own address, pass three props. Menu items become real links that open in new tabs.
+
+```tsx
+<Dashboard
+  page={page}
+  onPageChange={(page) => navigate("/store/" + page)}
+  href={(page) => "/store/" + page}
+/>
+```
+
+If your app has its own header above the dashboard, set `--page-header` to its height on `:root`, so the sidebar and chat fit the remaining space.
+
 ## Add a theme later
 
 ```sh
@@ -73,10 +89,51 @@ Open [the blocks gallery](https://moeghashim.github.io/bannaa-ui/?blocks) for wo
 | `login` | `Login` calls `onRequest(destination)` then `onVerify(destination, code)`. Return an error string to stay on the current step. Codes are six digits. Verify phone numbers and codes on your server. |
 | `settings` | `Settings` uses Bannaa for theme, mode, calendar and digits. Your app controls `name`, `language` and `notifications` and handles `onSave`, `onLanguageChange`, `onNotificationsChange` and `onDelete`. |
 | `invoice` | `Invoice` takes `number`, `seller`, `customer`, ISO `date`, `items` and `vatBasisPoints`. Supply names, codes, whole quantities and integer `unitHalalas`. VAT rounds once on the subtotal. Print from a dedicated page or pass `onPrint`. This SAR example makes no tax compliance claim. |
+| `assistant` | [Interactive replies](#interactive-assistant) with charts, tables, forms and actions. |
 | `chat` | `Chat` renders `messages` with an ID, role and text. Update text as it streams, pass `streaming` and optional `suggestions`, and handle `onSend` and `onStop`. Bring your own provider. |
 | `states` | `States` accepts `state` (`empty`, `noResults`, `error`, `forbidden`, `offline` or `loading`) and optional `onAction`. |
 
 Override Arabic copy with `labels`, or with `title`, `description` and `action` on `States`.
+
+## Interactive assistant
+
+Install `assistant` and render `<Assistant respond={respond} onAction={handleAction} />` inside `BannaaProvider`. For a local demo use `createStoreResponder(() => ({ orders, products, cities, daily }), { digits, calendar })` from `@/components/store-assistant`. Supply the current snapshot on each request. The demo marks stock below 15% as low. Catalogue limits cap the display at 30 orders, 20 product choices and 40 chart points.
+
+To connect a model, replace only `respond`. This example assumes a model gateway that accepts a system instruction and history, and streams newline-delimited JSON. Each line is either `{"type":"text","text":"…"}` (append) or `{"type":"screen","spec":{…}}` (replace the current screen). Adapt the server to your provider's event format. Keep the key and gateway URL in server configuration. Authenticate requests, cap request sizes and remove sensitive data before forwarding history.
+
+```ts
+// Server route for POST /api/assistant
+import { screenJSONSchema } from "@/components/screen-catalogue"
+
+export function assistantRoute(url: string, key: string) {
+  return async function POST(request: Request) {
+    const history: unknown = await request.json()
+    if (!Array.isArray(history)) return new Response(null, { status: 400 })
+    const upstream = await fetch(url, {
+      method: "POST",
+      signal: request.signal,
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        history,
+        system: "Answer in Arabic. Emit NDJSON lines of {type:'text',text:string} or {type:'screen',spec:Screen}. Use cumulative screens. Screen schema " + JSON.stringify(screenJSONSchema),
+      }),
+    })
+    if (!upstream.ok || !upstream.body) return new Response(null, { status: 502 })
+    return new Response(upstream.body, {
+      headers: { "Content-Type": "application/x-ndjson" },
+    })
+  }
+}
+```
+
+```ts
+// Client
+import { streamAssistant } from "@/components/assistant-stream"
+
+export const respond = streamAssistant("/api/assistant")
+```
+
+The assistant validates completed screens and offers retry on errors. Allowlist action names, validate values and authorize changes on your server. Return a string from `onAction` to show a confirmation. The demo uses `open_orders`, `open_late_orders`, `open_products`, `restock` (product) and `create_order` (customer, city, amount). The route and client were tested with a fake stream only.
 
 ## Make a theme
 

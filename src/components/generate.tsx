@@ -13,6 +13,17 @@ import {
 } from "./screen-catalogue"
 import { z } from "zod"
 
+export const screenLabels: ScreenLabels = {
+  pending: "سيُتاح هذا الإجراء بعد اكتمال الشاشة.",
+  blocked: "لا يمكن المتابعة لوجود خطأ في بيانات الشاشة.",
+  duplicate: "اسم الحقل مكرّر. اختر اسمًا مختلفًا لكل حقل.",
+  invalid: "تعذّر عرض هذا الجزء. تحقّق من البيانات.",
+  choose: "اختر من القائمة",
+  table: "عرض كجدول",
+  plot: "عرض الرسم",
+  current: "الفترة الحالية",
+  category: "الفئة",
+}
 function containsArray(value: unknown, key: string, max: number) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false
   const list = Reflect.get(value, key)
@@ -68,18 +79,7 @@ export function GeneratedScreen({
       revision: previous.revision + Number(reset),
     })
   }
-  const copy = {
-    pending: "سيُتاح هذا الإجراء بعد اكتمال الشاشة.",
-    blocked: "لا يمكن المتابعة لوجود خطأ في بيانات الشاشة.",
-    duplicate: "اسم الحقل مكرّر. اختر اسمًا مختلفًا لكل حقل.",
-    invalid: "تعذّر عرض هذا الجزء. تحقّق من البيانات.",
-    choose: "اختر من القائمة",
-    table: "عرض كجدول",
-    plot: "عرض الرسم",
-    current: "الفترة الحالية",
-    category: "الفئة",
-    ...labels,
-  }
+  const copy = { ...screenLabels, ...labels }
   const invalid = (
     <p role="status" className="text-destructive">
       {copy.invalid}

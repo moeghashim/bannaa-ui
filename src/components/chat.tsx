@@ -1,11 +1,11 @@
 "use client"
-import { useState, useId, useRef } from "react"
+import { type ReactNode, type RefObject, useState, useId, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardTitle } from "@/components/ui/card"
 import { ArrowUp, Square } from "lucide-react"
 
-const copy = {
+export const chatCopy = {
   title: "المحادثة",
   assistant: "المساعد",
   user: "أنت",
@@ -26,7 +26,7 @@ export type ChatProps = {
   streaming: boolean
   onSend: (message: string) => void
   onStop: () => void
-  labels?: Partial<typeof copy>
+  labels?: Partial<typeof chatCopy>
 }
 function Message({ text }: { text: string }) {
   return text.split(/^```[^\n]*$/m).map((part, i) =>
@@ -55,20 +55,8 @@ export function Chat({
   onStop,
   labels,
 }: ChatProps) {
-  const t = { ...copy, ...labels },
-    id = useId(),
+  const t = { ...chatCopy, ...labels },
     input = useRef<HTMLTextAreaElement>(null)
-  const [draft, write] = useState(""),
-    [invalid, setInvalid] = useState(false)
-  function send(text: string) {
-    if (streaming) return
-    input.current?.focus()
-    setInvalid(!text.trim())
-    if (text.trim()) {
-      onSend(text.trim())
-      write("")
-    }
-  }
   return (
     <Card dir="rtl" className="gap-6 p-5">
       <CardTitle>
@@ -81,46 +69,97 @@ export function Chat({
         className="grid gap-5 wrap-anywhere"
       >
         {messages.map(({ id, role, text }) => (
-          <div
-            key={id}
-            className={
-              role === "user"
-                ? "ms-auto max-w-[90%] rounded-xl bg-accent p-3 text-accent-foreground"
-                : "min-w-0"
-            }
-          >
-            <strong className="mb-1 block">{t[role]}</strong>
-            <Message text={text} />
-          </div>
+          <ChatEntry key={id} role={role} text={text} labels={labels} />
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {streaming ? (
-          <p role="status">{t.writing}</p>
-        ) : (
-          suggestions?.map((s) => (
-            <Button
-              variant="outline"
-              key={s}
-              className="h-auto border-input wrap-anywhere whitespace-normal dark:bg-transparent"
-              onClick={() => send(s)}
-            >
-              <bdi>{s}</bdi>
-            </Button>
-          ))
-        )}
-      </div>
+      <ChatComposer
+        {...{ input, suggestions, streaming, onSend, onStop, labels }}
+      />
+    </Card>
+  )
+}
+export function ChatEntry({
+  role,
+  text,
+  labels,
+  children,
+}: Omit<ChatMessage, "id"> &
+  Pick<ChatProps, "labels"> & { children?: ReactNode }) {
+  const t = { ...chatCopy, ...labels }
+  return (
+    <div
+      className={
+        role === "user"
+          ? "ms-auto max-w-[90%] rounded-xl bg-accent p-3 text-accent-foreground"
+          : "min-w-0"
+      }
+    >
+      <strong className="mb-1 block">{t[role]}</strong>
+      <Message text={text} />
+      {children}
+    </div>
+  )
+}
+export function ChatComposer({
+  compact,
+  input,
+  suggestions,
+  streaming,
+  onSend,
+  onStop,
+  labels,
+}: Omit<ChatProps, "messages"> & {
+  compact?: boolean
+  input: RefObject<HTMLTextAreaElement | null>
+}) {
+  const t = { ...chatCopy, ...labels },
+    id = useId()
+  const [draft, write] = useState(""),
+    [invalid, setInvalid] = useState(false)
+  function send(text: string) {
+    if (streaming) return
+    input.current?.focus()
+    setInvalid(!text.trim())
+    if (text.trim()) {
+      onSend(text.trim())
+      write("")
+    }
+  }
+  return (
+    <>
+      {(streaming || suggestions) && (
+        <div className="flex flex-wrap gap-2">
+          {streaming ? (
+            <p role="status">{t.writing}</p>
+          ) : (
+            suggestions?.map((s) => (
+              <Button
+                variant="outline"
+                key={s}
+                className="h-auto border-input px-3 py-1.5 wrap-anywhere whitespace-normal dark:bg-transparent"
+                onClick={() => send(s)}
+              >
+                <bdi>{s}</bdi>
+              </Button>
+            ))
+          )}
+        </div>
+      )}
       <form
-        className="grid gap-3"
+        className={
+          compact
+            ? "grid grid-cols-[1fr_auto] items-center gap-3"
+            : "grid gap-3"
+        }
         onSubmit={(e) => {
           e.preventDefault()
           send(draft)
         }}
       >
         <Textarea
-          className="dark:bg-transparent"
+          className="max-h-32 dark:bg-transparent"
           ref={input}
-          dir="auto"
+          dir={draft ? "auto" : undefined}
           aria-label={t.input}
           placeholder={t.input}
           aria-invalid={invalid}
@@ -134,7 +173,8 @@ export function Chat({
             if (
               e.key === "Enter" &&
               !e.shiftKey &&
-              !e.nativeEvent.isComposing
+              !e.nativeEvent.isComposing &&
+              e.nativeEvent.keyCode !== 229
             ) {
               e.preventDefault()
               send(draft)
@@ -142,12 +182,27 @@ export function Chat({
           }}
         />
         {invalid && (
-          <p id={id} role="alert" className="text-destructive">
+          <p
+            id={id}
+            role="alert"
+            className={
+              compact
+                ? "col-span-full row-start-2 text-destructive"
+                : "text-destructive"
+            }
+          >
             {t.required}
           </p>
         )}
         {streaming ? (
-          <Button className="justify-self-end" type="button" onClick={onStop}>
+          <Button
+            className="justify-self-end"
+            type="button"
+            onClick={() => {
+              onStop()
+              input.current?.focus()
+            }}
+          >
             <Square aria-hidden />
             {t.stop}
           </Button>
@@ -158,6 +213,6 @@ export function Chat({
           </Button>
         )}
       </form>
-    </Card>
+    </>
   )
 }

@@ -8,6 +8,7 @@ Reuse installed components. Load only the reference needed for the task.
 
 - For installation, component choice, themes and MCP, read [setup](references/setup.md).
 - For Arabic copy, formatting, layout and verification, read [quality](references/quality.md).
+- For a chat that answers with charts, tables or forms, install `assistant` and replace only its `respond` function. Keep model keys on the server.
 - For a generated screen, inspect the installed screen-catalogue module. Use its systemPrompt and screenJSONSchema. Pass partial snapshots to GeneratedScreen with streaming enabled and validate the final object with validateScreen. Keep field names unique across all sections. Pass a fresh generationId per request and keep it stable through the final snapshot, including when replacing an unfinished stream or repeating an identical screen. Actions stay disabled until the full screen validates and streaming ends. Allowlist actions and validate field values on the server.
 
 Run the project's type checks and test the requested interaction before reporting results.

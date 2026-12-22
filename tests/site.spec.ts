@@ -42,7 +42,7 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
         await page.setViewportSize({ width, height: 920 })
         await audit(page)
       }
-      const items = await page.locator("nav button").evaluateAll((buttons) =>
+      const items = await page.locator(".sb nav a").evaluateAll((buttons) =>
         buttons.map((button) => {
           const rect = button.getBoundingClientRect()
           const icon = button.querySelector("svg")!.getBoundingClientRect()
@@ -60,13 +60,6 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
         expect(item.offset).toBeLessThan(1)
         if (i) expect(item.end).toBeLessThanOrEqual(items[i - 1].start)
       })
-      const search = page.getByRole("searchbox")
-      await search.fill("احمد")
-      await expect(page.locator("tbody")).toContainText("أحمد")
-      await search.fill("مكه")
-      await expect(page.locator("tbody")).toContainText("مكة")
-      await search.fill("۴۲۱۸")
-      await expect(page.locator("tbody tr")).toHaveCount(1)
       await page.goto("./?components")
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
       for (const width of [390, 768, 1360]) {
@@ -258,4 +251,15 @@ test("site styles leave the dashboard top bar intact", async ({ page }) => {
     const edge = await box(selector)
     expect([edge.x, edge.width]).toEqual([app.x, app.width])
   }
+})
+
+test("dashboard Arabic order search", async ({ page }) => {
+  await page.goto("./?dashboard")
+  const search = page.getByRole("searchbox")
+  await search.fill("احمد")
+  await expect(page.locator("tbody")).toContainText("أحمد")
+  await search.fill("مكه")
+  await expect(page.locator("tbody")).toContainText("مكة")
+  await search.fill("۴۲۱۸")
+  await expect(page.locator("tbody tr")).toHaveCount(1)
 })

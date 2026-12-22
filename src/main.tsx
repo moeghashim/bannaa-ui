@@ -1,7 +1,7 @@
 import "./index.css"
 import "./site.css"
 import { createRoot } from "react-dom/client"
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { Menu, SlidersHorizontal } from "lucide-react"
 import {
   BannaaProvider,
@@ -17,6 +17,11 @@ import {
 import { formatNumber } from "./lib/arabic"
 import { t, en, href, repo, themeNames, llms } from "./site-tools"
 
+import {
+  dashboardPage,
+  dashboardTitle,
+  type DashboardPage,
+} from "./components/dashboard-nav"
 const pages = {
   home: [t("بنّاء", "Bannaa"), lazy(() => import("./home"))],
   generate: [
@@ -49,8 +54,6 @@ const query = new URLSearchParams(location.search)
 const page = names.find((name) => query.has(name)) ?? "home"
 const Current = pages[page][1]
 const wide = page === "dashboard" ? " wide" : ""
-if (en) query.delete("lang")
-else query.set("lang", "en")
 function Options<K extends keyof Settings>({
   name,
   label,
@@ -86,18 +89,37 @@ function Options<K extends keyof Settings>({
   )
 }
 function Site() {
+  const [search, setSearch] = useState(location.search)
   const { theme } = useBannaa()
+  useEffect(() => {
+    const pop = () => setSearch(location.search)
+    addEventListener("popstate", pop)
+    return () => removeEventListener("popstate", pop)
+  }, [])
+  const languageQuery = new URLSearchParams(search)
+  const active = dashboardPage(languageQuery.get("dashboard"))
+  if (en) languageQuery.delete("lang")
+  else languageQuery.set("lang", "en")
+  const dashboardHref = (id: DashboardPage) =>
+    href(id === "home" ? "dashboard" : "dashboard=" + id) + "#" + theme
+  function change(id: DashboardPage) {
+    if (id === active) return
+    history.pushState(null, "", dashboardHref(id))
+    setSearch(location.search)
+  }
   useEffect(() => {
     function language() {
       document.documentElement.lang = t("ar", "en")
       document.documentElement.dir = t("rtl", "ltr")
       document.title =
-        pages[page][0] + " | " + t("واجهات عربية", "Arabic interfaces")
+        (page === "dashboard" ? dashboardTitle(active) : pages[page][0]) +
+        " | " +
+        t("واجهات عربية", "Arabic interfaces")
     }
     language()
     addEventListener("hashchange", language)
     return () => removeEventListener("hashchange", language)
-  }, [theme])
+  }, [theme, active])
   const links = names.map((name) => (
     <a
       key={name}
@@ -123,7 +145,10 @@ function Site() {
             {links}
           </PopoverContent>
         </Popover>
-        <a href={"?" + query + "#" + theme} lang={t("en", "ar")}>
+        <a
+          href={location.pathname + "?" + languageQuery + "#" + theme}
+          lang={t("en", "ar")}
+        >
           {t("English", "العربية")}
         </a>
         <Popover>
@@ -163,7 +188,15 @@ function Site() {
           <Current />
         ) : (
           <div dir="rtl" lang="ar">
-            <Current />
+            {page === "dashboard" ? (
+              <Current
+                page={active}
+                onPageChange={change}
+                href={dashboardHref}
+              />
+            ) : (
+              <Current />
+            )}
           </div>
         )}
       </Suspense>

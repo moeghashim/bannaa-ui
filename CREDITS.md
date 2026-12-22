@@ -7,7 +7,7 @@ Bannaa UI stands on other people's work. Every dependency, adapted source file a
 | Project | What we use it for | Licence |
 | --- | --- | --- |
 | [UI SDK](https://ui-sdk.dev) by Vercel ([source](https://github.com/vercel-labs/ui)) | Keyboard, focus, popup and accessibility behaviour | Apache 2.0 |
-| [shadcn/ui](https://ui.shadcn.com) | Styled components on UI SDK, the registry format and the install command | MIT |
+| [shadcn/ui](https://ui.shadcn.com) | Styled components and the assistant message scroller on UI SDK, the registry format and the install command | MIT |
 | React and React DOM | Rendering | MIT |
 | Recharts | Chart geometry and interaction | MIT |
 | Tailwind CSS, @tailwindcss/vite and tw-animate-css | Styles | MIT |
