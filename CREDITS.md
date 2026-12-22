@@ -91,6 +91,13 @@ airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circl
 The MIT License (MIT) (for the icons listed above)
 
 Copyright (c) 2013-present Cole Bemis
+## Data table
+
+The files under `src/components/data-table` except `labels.ts` adapt [Signalt’s record-table](https://github.com/Codehagen/Table/tree/12a58460d7e92ca4d24a2838cd3c47f9ff9297b6/registry/record-table). The entry point is renamed to `index.tsx`. Icons come from [Lucide](https://lucide.dev/license) (ISC and MIT).
+
+MIT License
+
+Copyright (c) 2026 Signalt
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

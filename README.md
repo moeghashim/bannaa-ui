@@ -77,3 +77,12 @@ Run the matching install command above. Keep the shadcn components and use the i
 ## Credits and licence
 
 Built on [shadcn/ui](https://ui.shadcn.com) and [UI SDK](https://ui-sdk.dev). See [credits](CREDITS.md) and the [MIT licence](LICENSE). The Bannaa name and logo are excluded.
+[MIT](LICENSE). The Bannaa name and logo are not included.
+
+## Data table
+
+The `data-table` registry item exports `DataTable`, `RecordColumn<T>` and `TableLabels` from `@/components/data-table`. Inside `BannaaProvider`, pass `data`, `getRowId` (a stable string ID) and `columns`. Each column needs `id`, `header`, `type` and `accessor`. The first column stays pinned at the start. Set `query` for Arabic-aware search and `labels` for partial text overrides.
+
+Use the column menu to sort, filter or hide a column. Drag its handle or press Space, use the arrows and press Space again. Select rows by dragging across checkboxes. Choose a calculation in the footer. For editing, set `editable` on a column and update your data in `onCellCommit(rowId, columnId, value)`. Numeric edits return normalized decimal strings. Boolean edits return booleans.
+
+The `orders-table` item accepts the dashboard’s existing order data and callbacks. In the dashboard, change the import source from `./orders` to `./orders-table` to use virtual scrolling in place of pagination.

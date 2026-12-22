@@ -188,6 +188,118 @@
           "target": "@components/orders.tsx"
         }
       ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:component",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start"
+      ],
+      "files": [
+        {
+          "path": "src/components/data-table/cells.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/cells.tsx"
+        },
+        {
+          "path": "src/components/data-table/drag-select.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/drag-select.ts"
+        },
+        {
+          "path": "src/components/data-table/filters.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/filters.tsx"
+        },
+        {
+          "path": "src/components/data-table/footer.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/footer.tsx"
+        },
+        {
+          "path": "src/components/data-table/header.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/header.tsx"
+        },
+        {
+          "path": "src/components/data-table/hooks.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/hooks.ts"
+        },
+        {
+          "path": "src/components/data-table/index.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/index.tsx"
+        },
+        {
+          "path": "src/components/data-table/labels.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/labels.ts"
+        },
+        {
+          "path": "src/components/data-table/logic.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/logic.ts"
+        },
+        {
+          "path": "src/components/data-table/option-picker.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/option-picker.tsx"
+        },
+        {
+          "path": "src/components/data-table/parts.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/parts.tsx"
+        },
+        {
+          "path": "src/components/data-table/record-table.css",
+          "type": "registry:file",
+          "target": "@components/data-table/record-table.css"
+        },
+        {
+          "path": "src/components/data-table/reorder.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/reorder.ts"
+        },
+        {
+          "path": "src/components/data-table/types.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/types.ts"
+        },
+        {
+          "path": "src/components/data-table/virtual.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/virtual.tsx"
+        }
+      ]
+    },
+    {
+      "name": "orders-table",
+      "type": "registry:component",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/data-table",
+        "button",
+        "checkbox",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/components/orders.tsx",
+          "type": "registry:file",
+          "target": "@components/orders.tsx"
+        },
+        {
+          "path": "src/components/orders-table.tsx",
+          "type": "registry:file",
+          "target": "@components/orders-table.tsx"
+        }
+      ]
     }
   ]
 }
