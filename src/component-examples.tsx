@@ -811,7 +811,7 @@ function NavigationMenuDemo() {
           <NavigationMenuLink href="./">الرئيسية</NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem>
-          <NavigationMenuLink href="?gallery">المعرض</NavigationMenuLink>
+          <NavigationMenuLink href="?components">المعرض</NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>

@@ -109,8 +109,16 @@
           "path": "src/components/bannaa.tsx",
           "type": "registry:file",
           "target": "@components/bannaa.tsx"
+        },
+        {
+          "path": "src/components/themes-components.css",
+          "type": "registry:file",
+          "target": "~/styles/themes-components.css"
         }
-      ]
+      ],
+      "css": {
+        "@import \"../styles/themes-components.css\"": {}
+      }
     },
     {
       "name": "sales-chart",

@@ -8,6 +8,7 @@
 @import "./components/theme-terminal.css";
 @import "./components/theme-diwan.css";
 @import "./components/theme-zellij.css";
+@import "./components/themes-components.css";
 
 @custom-variant dark (&:is(.dark *));
 

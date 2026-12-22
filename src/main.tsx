@@ -17,8 +17,14 @@ const pages = {
       import("./components/dashboard").then((m) => ({ default: m.Dashboard }))
     ),
   ],
-  gallery: [
+  components: [
     "المكوّنات",
+    lazy(() =>
+      import("./components-page").then((m) => ({ default: m.ComponentsPage }))
+    ),
+  ],
+  gallery: [
+    "التواريخ والرسوم",
     lazy(() => import("./gallery").then((m) => ({ default: m.Gallery }))),
   ],
   blocks: [

@@ -5,7 +5,6 @@ import { useBannaa } from "@/components/bannaa"
 import { arabicFilter, formatNumber } from "@/lib/arabic"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import "./components/themes-components.css"
 
 // Use the authored TSX even when production minification renames the functions.
 const demos = source.split(/^function /m).slice(1)
