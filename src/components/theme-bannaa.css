@@ -1,0 +1,155 @@
+@import "@fontsource/baloo-bhaijaan-2/400.css";
+@import "@fontsource/baloo-bhaijaan-2/700.css";
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-700.css";
+[data-theme="bannaa"]:not(.dark) {
+  color-scheme: light;
+  --bg: #faf8f2;
+  --sf: #fffefb;
+  --pop: #fffefb;
+  --tx: #243d31;
+  --mu: #5a665d;
+  --bd: #e6e1d3;
+  --bi: #cfcbbb;
+  --gr: #ebe7db;
+  --th: #f6f3ea;
+  --hv: #f6f3ea;
+  --sel: #e9eddf;
+  --tr: #eeebdf;
+  --pr: #243d31;
+  --on: #faf8f2;
+  --fo: #5e7a4e;
+  --ac: #e9eddf;
+  --act: #243d31;
+  --lg: #5e7a4e;
+  --c1: #4f7d55;
+  --c2: #aeb3a3;
+  --ok: #dce6de;
+  --okt: #23513a;
+  --inb: #dee8ee;
+  --int: #234c63;
+  --wa: #f8e8c8;
+  --wat: #6b4708;
+  --er: #f6d9cf;
+  --ert: #8a2f18;
+  --sb: #e9eddf;
+  --sbt: #2f493c;
+  --sbb: #d9dfcc;
+  --sbh: #dde3d0;
+  --sba: #fffefb;
+  --sbat: #243d31;
+  --warm: #f6efe5;
+}
+[data-theme="bannaa"].dark {
+  color-scheme: dark;
+  --bg: #14211a;
+  --sf: #1b2c23;
+  --pop: #22362b;
+  --tx: #f6efe5;
+  --mu: #a9b7aa;
+  --bd: #2f4438;
+  --bi: #456052;
+  --gr: #2a3d32;
+  --th: #20332a;
+  --hv: #22362b;
+  --sel: #2d473a;
+  --tr: #101b15;
+  --pr: #dce6de;
+  --on: #14211a;
+  --fo: #9cc08c;
+  --ac: #2f4a3c;
+  --act: #f6efe5;
+  --lg: #9cc08c;
+  --c1: #8fbe86;
+  --c2: #5f7266;
+  --ok: #274a37;
+  --okt: #bfe3c8;
+  --inb: #233f4d;
+  --int: #b5daec;
+  --wa: #4a3b1c;
+  --wat: #f2d79c;
+  --er: #54301f;
+  --ert: #f7b9a2;
+  --sb: #101b15;
+  --sbt: #c9d4c8;
+  --sbb: #263a2f;
+  --sbh: #1e3027;
+  --sba: #2b4236;
+  --sbat: #f6efe5;
+  --warm: #2a2b21;
+}
+[data-theme="bannaa"]:is(:root, [data-theme]) {
+  --ff: "DM Sans", "Baloo Bhaijaan 2", sans-serif;
+  --fh: "DM Sans", "Baloo Bhaijaan 2", sans-serif;
+  --hw: 700;
+  --bw: 700;
+  --r: 14px;
+  --rs: 10px;
+  --rc: 999px;
+  --sh: 0 10px 30px rgb(36 61 49/0.14);
+}
+@scope ([data-theme=bannaa]) to ([data-theme]) {
+  :scope [data-slot="dashboard"] .at-p {
+    background: var(--warm);
+    border-color: transparent;
+  }
+}
+[data-theme="bannaa"]:is(:root, [data-theme]) {
+  --background: var(--bg);
+  --foreground: var(--tx);
+  --card: var(--sf);
+  --card-foreground: var(--tx);
+  --popover: var(--pop);
+  --popover-foreground: var(--tx);
+  --primary: var(--pr);
+  --primary-foreground: var(--on);
+  --secondary: var(--tr);
+  --secondary-foreground: var(--tx);
+  --muted: var(--th);
+  --muted-foreground: var(--mu);
+  --accent: var(--ac);
+  --accent-foreground: var(--act);
+  --destructive: var(--ert);
+  --border: var(--bd);
+  --input: var(--mu);
+  --ring: var(--fo);
+  --chart-1: var(--c1);
+  --chart-2: var(--c2);
+  --chart-3: var(--okt);
+  --chart-4: var(--wat);
+  --chart-5: var(--ert);
+  --sidebar: var(--sb);
+  --sidebar-foreground: var(--sbt);
+  --sidebar-primary: var(--sba);
+  --sidebar-primary-foreground: var(--sbat);
+  --sidebar-accent: var(--sbh);
+  --sidebar-accent-foreground: var(--sbt);
+  --sidebar-border: var(--sbb);
+  --sidebar-ring: var(--sbt);
+  --radius: var(--rs);
+  --font-sans: var(--ff);
+  --font-heading: var(--fh);
+  font-family: var(--ff);
+  background: var(--bg);
+  color: var(--tx);
+}
+@scope ([data-theme=bannaa]) to ([data-theme]) {
+  body {
+    font-family: var(--ff);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-slot="sidebar"] :focus-visible {
+    outline-color: var(--sidebar-ring);
+  }
+  [role="tab"] {
+    color: var(--tx);
+  }
+  [data-slot="card-title"],
+  h1,
+  h2 {
+    font-family: var(--fh);
+  }
+}

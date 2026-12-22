@@ -10,8 +10,6 @@
 
 </div>
 
-> **Status: in development.** The live preview is a working design mockup. Installable components are being built now, and install commands will appear here once they have been tested in a clean project.
-
 ## Four themes, one interface
 
 Each link opens the live preview in that theme. Every theme has light and dark modes.
@@ -22,21 +20,60 @@ Each link opens the live preview in that theme. Every theme has light and dark m
 | [**Diwan · ديوان**](https://moeghashim.github.io/bannaa-ui/#diwan) | [**Zellij · زليج**](https://moeghashim.github.io/bannaa-ui/#zellij) |
 | [![The same dashboard in the ruled black and red Diwan theme](.github/assets/diwan.png)](https://moeghashim.github.io/bannaa-ui/#diwan) | [![The same dashboard in the cobalt and saffron Zellij theme](.github/assets/zellij.png)](https://moeghashim.github.io/bannaa-ui/#zellij) |
 
-## Why
+## Run the dashboard
 
-Setting `dir="rtl"` flips the layout. It does not make software Arabic. Bannaa UI covers the rest:
+Use Node 24 and npm. Tested with React 19, Tailwind 4, shadcn 4.24.1 and UI SDK **0.1.0-beta.26** (Nova, RTL). UI SDK is in beta. Check its list filters and keyboard behaviour when upgrading.
 
-- **Search that understands Arabic.** `احمد` finds `أحمد`, and `مكه` finds `مكة`.
-- **Digits and dates your way.** 123 or ١٢٣, Gregorian or Hijri.
-- **Correct plurals.** طلب واحد, طلبان, 3 طلبات, 11 طلباً.
-- **Tables and charts that read from the right.**
+**New Vite project**
 
-Try all of it in the [live preview](https://moeghashim.github.io/bannaa-ui/).
+```sh
+npx shadcn@latest init -t vite -b ui-sdk --rtl -d -y -n demo --no-monorepo moeghashim/bannaa-ui/dashboard
+```
 
-## Built on
+**Existing shadcn project** with UI SDK, RTL and Tailwind 4
 
-[UI SDK](https://ui-sdk.dev) by Vercel for behaviour and accessibility, [shadcn/ui](https://ui.shadcn.com) for components and installation, and [Signalt table](https://github.com/Codehagen/Table) by Codehagen for data tables. Full list, including fonts, in [CREDITS.md](CREDITS.md).
+```sh
+npx shadcn@latest add moeghashim/bannaa-ui/dashboard
+```
 
-## Licence
+The dashboard includes `start`, which installs the Arabic helpers, settings, four themes and local fonts. Use `start` instead of `dashboard` for an empty app. The CLI leaves your entry point alone. In the Vite project, replace `src/main.tsx` with this and run `npm run dev`.
 
-[MIT](LICENSE). The Bannaa name and logo are not included.
+```tsx
+import "./index.css"
+import { createRoot } from "react-dom/client"
+import { BannaaProvider } from "@/components/bannaa"
+import { Dashboard } from "@/components/dashboard"
+
+createRoot(document.getElementById("root")!).render(
+  <BannaaProvider><Dashboard /></BannaaProvider>
+)
+```
+
+Set `<html lang="ar" dir="rtl">` in the document for the first paint. In Next.js, add `suppressHydrationWarning` to that element and put the provider first inside the body. Replace any existing theme provider so only one controls dark mode. For a strict content security policy, pass the script nonce via `nonce`.
+
+## Add a theme later
+
+```sh
+npx shadcn@latest add moeghashim/bannaa-ui/theme-terminal
+```
+
+Set `data-theme="terminal"` on the root or a section. Add `class="dark"` to the same element for dark mode. The CLI imports the CSS automatically for the standard Vite and Next.js layouts. If your global CSS is deeper, adjust the relative path to the project’s `styles` folder.
+
+With the provider, call `const { update } = useBannaa()` in your component. In an event handler, call `update({ theme: "terminal", digits: "arab", calendar: "islamic-umalqura" })`. Preferences persist independently. The other choices are `latn` and `gregory`.
+
+For a custom theme, import its CSS and register the name alongside the built-ins with `<BannaaProvider themes={["acme"]} defaultTheme="acme">`. Use letters A–Z, digits, hyphens and underscores. A saved theme takes priority if still registered. Otherwise the provider uses the default, or Bannaa if the default is unknown.
+
+## For coding agents
+
+Run the matching install command above. Keep the shadcn components and use the installed files directly.
+
+- Pass `arabicFilter` from `@/lib/arabic` to UI SDK list filters. Searching for احمد finds أحمد. Persian ی and ک match Arabic ي and ك. Filters and highlights ignore surrounding spaces. Use `matchRanges` for original string offsets.
+- Format ISO dates in UTC with `formatDate`. Use `formatNumber`, `formatCurrency`, `parseNumber` and `plural` for numbers and Arabic copy.
+- Give `ChartLine` or `ChartBar` ordered data as `{ label, current, previous? }[]`. Pass a descriptive `title` for the plot and table. Time starts on the left. Use `timeDirection="rtl"` to put the first item on the right. Legends, tooltips and tables stay RTL.
+- In this repo, run `npm ci`, `npx playwright install chromium`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `bash tests/install.sh`. Set `BASE_PATH` to change the site path from `/bannaa-ui/`.
+
+**Pre-merge verification.** GitHub item names above resolve from main after merge. We ran the install commands with local registry JSON in place of those names. We also installed `theme-terminal#foundation` from GitHub. The unqualified GitHub installs have not been verified yet.
+
+## Credits and licence
+
+Built on [shadcn/ui](https://ui.shadcn.com) and [UI SDK](https://ui-sdk.dev). See [credits](CREDITS.md) and the [MIT licence](LICENSE). The Bannaa name and logo are excluded.

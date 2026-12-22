@@ -1,0 +1,260 @@
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+[data-theme="terminal"]:not(.dark) {
+  color-scheme: light;
+  --bg: #f5f4ef;
+  --sf: #fbfaf6;
+  --pop: #fbfaf6;
+  --tx: #1d1b16;
+  --mu: #5f5a4e;
+  --bd: #cbc6b7;
+  --bi: #8f8977;
+  --gr: #dedacd;
+  --th: #efede4;
+  --hv: #efede4;
+  --sel: #eadfc8;
+  --tr: #e7e4d9;
+  --pr: #7a4300;
+  --on: #ffffff;
+  --fo: #7a4300;
+  --ac: #eadfc8;
+  --act: #1d1b16;
+  --lg: #7a4300;
+  --c1: #a65a00;
+  --c2: #a8a28f;
+  --ok: transparent;
+  --okt: #1f6b35;
+  --inb: transparent;
+  --int: #1c5a86;
+  --wa: transparent;
+  --wat: #7a5200;
+  --er: transparent;
+  --ert: #a72c12;
+  --sb: #efede4;
+  --sbt: #1d1b16;
+  --sbb: #cbc6b7;
+  --sbh: #e4dfd0;
+  --sba: #e4d8bd;
+  --sbat: #1d1b16;
+}
+[data-theme="terminal"].dark {
+  color-scheme: dark;
+  --bg: #110f0b;
+  --sf: #17140e;
+  --pop: #1d1911;
+  --tx: #f0e2c4;
+  --mu: #ab9d80;
+  --bd: #3b3323;
+  --bi: #6e6045;
+  --gr: #2c2619;
+  --th: #1d1911;
+  --hv: #211c12;
+  --sel: #2f2614;
+  --tr: #221d13;
+  --pr: #ffb224;
+  --on: #110f0b;
+  --fo: #ffb224;
+  --ac: #2f2614;
+  --act: #ffb224;
+  --lg: #ffb224;
+  --c1: #ffb224;
+  --c2: #6e6349;
+  --ok: transparent;
+  --okt: #86d993;
+  --inb: transparent;
+  --int: #7fc4f0;
+  --wa: transparent;
+  --wat: #f2d06b;
+  --er: transparent;
+  --ert: #ff8f6b;
+  --sb: #0c0a07;
+  --sbt: #d9cbac;
+  --sbb: #3b3323;
+  --sbh: #211c12;
+  --sba: #2f2614;
+  --sbat: #ffb224;
+}
+[data-theme="terminal"]:is(:root, [data-theme]) {
+  --ff: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+  --fh: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+  --hw: 600;
+  --bw: 600;
+  --r: 0px;
+  --rs: 0px;
+  --rc: 0px;
+  --sh: none;
+}
+@scope ([data-theme=terminal]) to ([data-theme]) {
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]):not(.kp) {
+    padding-top: 24px;
+  }
+  :scope [data-slot="dashboard"] .tb {
+    overflow: visible;
+  }
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]) h2 {
+    position: absolute;
+    top: -13px;
+    inset-inline-start: 12px;
+    background: var(--bg);
+    padding-inline: 8px;
+    font-size: 15px;
+    color: var(--lg);
+  }
+  :scope [data-slot="dashboard"] .ph:has(> h2:only-child) {
+    margin: 0;
+  }
+  :scope [data-slot="dashboard"] .bdg {
+    padding: 0;
+    gap: 0;
+  }
+  :scope [data-slot="dashboard"] .bdg::before {
+    content: "[ ";
+    width: auto;
+    height: auto;
+    background: none;
+    white-space: pre;
+  }
+  :scope [data-slot="dashboard"] .bdg::after {
+    content: " ]";
+    white-space: pre;
+  }
+  :scope [data-slot="dashboard"] td + td,
+  :scope [data-slot="dashboard"] th + th {
+    border-inline-start: 1px solid var(--bd);
+  }
+  :scope [data-slot="dashboard"] .nav button[aria-current] {
+    box-shadow: inset -3px 0 var(--lg);
+  }
+  :scope [data-slot="dashboard"] .main {
+    gap: 26px;
+  }
+  :scope [data-slot="dashboard"] .r2,
+  :scope [data-slot="dashboard"] .r3 {
+    gap: 26px 20px;
+  }
+  :scope [data-slot="dashboard"] .logo b::after {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 17px;
+    background: var(--lg);
+    margin-inline-start: 7px;
+    vertical-align: -2px;
+  }
+  @keyframes bl {
+    50% {
+      opacity: 0;
+    }
+  }
+  :scope [data-slot="dashboard"] .mt {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--tr) 0 7px,
+      var(--sf) 7px 9px
+    );
+  }
+  :scope [data-slot="dashboard"] .mt i,
+  :scope [data-slot="dashboard"] .br .tk i {
+    background: repeating-linear-gradient(
+      270deg,
+      var(--m, var(--c1)) 0 7px,
+      var(--sf) 7px 9px
+    );
+  }
+  :scope [data-slot="dashboard"] .stl {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: var(--pr);
+    color: var(--on);
+    padding: 4px 16px;
+    font-size: 13px;
+  }
+  .stl kbd {
+    font: inherit;
+    font-weight: 600;
+  }
+  [data-slot="card"] {
+    position: relative;
+    overflow: visible;
+    border: 1px solid var(--bd);
+    padding-block-start: 1.6rem;
+  }
+  [data-slot="card-header"] {
+    container-type: normal;
+  }
+  [data-slot="card-title"] {
+    position: absolute;
+    inset-block-start: -0.8rem;
+    background: var(--background);
+    padding-inline: 0.5rem;
+    color: var(--pr);
+  }
+  [data-slot="badge"]::before {
+    content: "[";
+  }
+  [data-slot="badge"]::after {
+    content: "]";
+  }
+}
+[data-theme="terminal"]:is(:root, [data-theme]) {
+  --background: var(--bg);
+  --foreground: var(--tx);
+  --card: var(--sf);
+  --card-foreground: var(--tx);
+  --popover: var(--pop);
+  --popover-foreground: var(--tx);
+  --primary: var(--pr);
+  --primary-foreground: var(--on);
+  --secondary: var(--tr);
+  --secondary-foreground: var(--tx);
+  --muted: var(--th);
+  --muted-foreground: var(--mu);
+  --accent: var(--ac);
+  --accent-foreground: var(--act);
+  --destructive: var(--ert);
+  --border: var(--bd);
+  --input: var(--mu);
+  --ring: var(--fo);
+  --chart-1: var(--c1);
+  --chart-2: var(--c2);
+  --chart-3: var(--okt);
+  --chart-4: var(--wat);
+  --chart-5: var(--ert);
+  --sidebar: var(--sb);
+  --sidebar-foreground: var(--sbt);
+  --sidebar-primary: var(--sba);
+  --sidebar-primary-foreground: var(--sbat);
+  --sidebar-accent: var(--sbh);
+  --sidebar-accent-foreground: var(--sbt);
+  --sidebar-border: var(--sbb);
+  --sidebar-ring: var(--sbt);
+  --radius: var(--rs);
+  --font-sans: var(--ff);
+  --font-heading: var(--fh);
+  font-family: var(--ff);
+  background: var(--bg);
+  color: var(--tx);
+}
+@scope ([data-theme=terminal]) to ([data-theme]) {
+  body {
+    font-family: var(--ff);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-slot="sidebar"] :focus-visible {
+    outline-color: var(--sidebar-ring);
+  }
+  [role="tab"] {
+    color: var(--tx);
+  }
+  [data-slot="card-title"],
+  h1,
+  h2 {
+    font-family: var(--fh);
+  }
+}

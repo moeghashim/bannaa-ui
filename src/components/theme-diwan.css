@@ -1,0 +1,213 @@
+@import "@fontsource/noto-naskh-arabic/400.css";
+@import "@fontsource/noto-naskh-arabic/700.css";
+@import "@fontsource/noto-sans-arabic/400.css";
+@import "@fontsource/noto-sans-arabic/700.css";
+[data-theme="diwan"]:not(.dark) {
+  color-scheme: light;
+  --bg: #ffffff;
+  --sf: #ffffff;
+  --pop: #ffffff;
+  --tx: #15171c;
+  --mu: #575c67;
+  --bd: #dcdfe4;
+  --bi: #9aa0ab;
+  --gr: #e6e8ec;
+  --th: #f7f8f9;
+  --hv: #f5f6f8;
+  --sel: #eff1f4;
+  --tr: #edeff2;
+  --pr: #15171c;
+  --on: #ffffff;
+  --fo: #a31b20;
+  --ac: #f1f2f4;
+  --act: #a31b20;
+  --lg: #a31b20;
+  --c1: #a31b20;
+  --c2: #a9aeb8;
+  --ok: #e8f1ec;
+  --okt: #1d5b3c;
+  --inb: #e8eef6;
+  --int: #234b80;
+  --wa: #f8f0dc;
+  --wat: #694a08;
+  --er: #fbe9e9;
+  --ert: #8f171b;
+  --sb: #f7f8f9;
+  --sbt: #15171c;
+  --sbb: #dcdfe4;
+  --sbh: #eceef1;
+  --sba: #ffffff;
+  --sbat: #15171c;
+}
+[data-theme="diwan"].dark {
+  color-scheme: dark;
+  --bg: #141519;
+  --sf: #141519;
+  --pop: #202228;
+  --tx: #edeef1;
+  --mu: #a4a9b4;
+  --bd: #30333b;
+  --bi: #5b606c;
+  --gr: #282b32;
+  --th: #1b1d22;
+  --hv: #1e2026;
+  --sel: #272a31;
+  --tr: #25272e;
+  --pr: #edeef1;
+  --on: #141519;
+  --fo: #f58a8b;
+  --ac: #262930;
+  --act: #f58a8b;
+  --lg: #f58a8b;
+  --c1: #ef7577;
+  --c2: #646a77;
+  --ok: #1e3a2d;
+  --okt: #a5ddbe;
+  --inb: #20334f;
+  --int: #aecdf5;
+  --wa: #403414;
+  --wat: #eed48f;
+  --er: #432326;
+  --ert: #f9aeaf;
+  --sb: #1a1c21;
+  --sbt: #edeef1;
+  --sbb: #30333b;
+  --sbh: #25272e;
+  --sba: #2a2d35;
+  --sbat: #edeef1;
+}
+[data-theme="diwan"]:is(:root, [data-theme]) {
+  --ff: "Noto Sans Arabic", sans-serif;
+  --fh: "Noto Naskh Arabic", "Noto Sans Arabic", serif;
+  --hw: 700;
+  --bw: 600;
+  --r: 2px;
+  --rs: 2px;
+  --rc: 2px;
+  --sh: 0 8px 26px rgb(0 0 0/0.14);
+}
+@scope ([data-theme=diwan]) to ([data-theme]) {
+  :scope [data-slot="dashboard"] h1 {
+    font-size: 32px;
+  }
+  :scope [data-slot="dashboard"] h2 {
+    font-size: 20px;
+  }
+  :scope [data-slot="dashboard"] .logo {
+    font-size: 24px;
+  }
+  :scope [data-slot="dashboard"] .hd {
+    border-block-end: 3px double var(--tx);
+    padding-block-end: 14px;
+  }
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]) {
+    border-width: 0;
+    border-block-start: 1px solid var(--tx);
+    border-radius: 0;
+    padding-inline: 0;
+    background: transparent;
+  }
+  :scope [data-slot="dashboard"] .kp {
+    border-block: 0;
+    border-block-end: 1px solid var(--bd);
+    margin-top: -20px;
+  }
+  :scope [data-slot="dashboard"] .kp > div:first-child {
+    padding-inline-start: 0;
+  }
+  :scope [data-slot="dashboard"] .tb .ph,
+  :scope [data-slot="dashboard"] .fl,
+  :scope [data-slot="dashboard"] .pg {
+    padding-inline: 0;
+  }
+  :scope [data-slot="dashboard"] .main {
+    gap: 26px;
+  }
+  :scope [data-slot="dashboard"] .r2,
+  :scope [data-slot="dashboard"] .r3 {
+    gap: 32px;
+  }
+  :scope [data-slot="dashboard"] .nav button[aria-current] {
+    box-shadow: inset -3px 0 var(--c1);
+  }
+  :scope [data-slot="dashboard"] .seg {
+    background: transparent;
+    padding: 0;
+  }
+  :scope [data-slot="dashboard"] .seg button[aria-pressed="true"],
+  :scope [data-slot="dashboard"] .chip[aria-pressed="true"] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: inset 0 -2px var(--c1);
+    color: var(--act);
+  }
+  :scope [data-slot="dashboard"] .chip {
+    border-color: transparent;
+  }
+  [data-slot="card"] {
+    border-width: 0;
+    box-shadow: none;
+    border-block-start: 1px solid var(--tx);
+    border-radius: 0;
+    background: transparent;
+  }
+}
+[data-theme="diwan"]:is(:root, [data-theme]) {
+  --background: var(--bg);
+  --foreground: var(--tx);
+  --card: var(--sf);
+  --card-foreground: var(--tx);
+  --popover: var(--pop);
+  --popover-foreground: var(--tx);
+  --primary: var(--pr);
+  --primary-foreground: var(--on);
+  --secondary: var(--tr);
+  --secondary-foreground: var(--tx);
+  --muted: var(--th);
+  --muted-foreground: var(--mu);
+  --accent: var(--ac);
+  --accent-foreground: var(--act);
+  --destructive: var(--ert);
+  --border: var(--bd);
+  --input: var(--mu);
+  --ring: var(--fo);
+  --chart-1: var(--c1);
+  --chart-2: var(--c2);
+  --chart-3: var(--okt);
+  --chart-4: var(--wat);
+  --chart-5: var(--ert);
+  --sidebar: var(--sb);
+  --sidebar-foreground: var(--sbt);
+  --sidebar-primary: var(--sba);
+  --sidebar-primary-foreground: var(--sbat);
+  --sidebar-accent: var(--sbh);
+  --sidebar-accent-foreground: var(--sbt);
+  --sidebar-border: var(--sbb);
+  --sidebar-ring: var(--sbt);
+  --radius: var(--rs);
+  --font-sans: var(--ff);
+  --font-heading: var(--fh);
+  font-family: var(--ff);
+  background: var(--bg);
+  color: var(--tx);
+}
+@scope ([data-theme=diwan]) to ([data-theme]) {
+  body {
+    font-family: var(--ff);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-slot="sidebar"] :focus-visible {
+    outline-color: var(--sidebar-ring);
+  }
+  [role="tab"] {
+    color: var(--tx);
+  }
+  [data-slot="card-title"],
+  h1,
+  h2 {
+    font-family: var(--fh);
+  }
+}

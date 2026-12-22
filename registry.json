@@ -1,0 +1,193 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "bannaa-ui",
+  "homepage": "https://moeghashim.github.io/bannaa-ui/",
+  "items": [
+    {
+      "name": "arabic",
+      "type": "registry:lib",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/arabic.ts",
+          "type": "registry:file",
+          "target": "@lib/arabic.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-bannaa",
+      "type": "registry:theme",
+      "dependencies": [
+        "@fontsource/baloo-bhaijaan-2",
+        "@fontsource/dm-sans"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/theme-bannaa.css",
+          "type": "registry:file",
+          "target": "~/styles/theme-bannaa.css"
+        }
+      ],
+      "css": {
+        "@import \"../styles/theme-bannaa.css\"": {}
+      }
+    },
+    {
+      "name": "theme-terminal",
+      "type": "registry:theme",
+      "dependencies": [
+        "@fontsource/ibm-plex-mono",
+        "@fontsource/ibm-plex-sans-arabic"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/theme-terminal.css",
+          "type": "registry:file",
+          "target": "~/styles/theme-terminal.css"
+        }
+      ],
+      "css": {
+        "@import \"../styles/theme-terminal.css\"": {}
+      }
+    },
+    {
+      "name": "theme-diwan",
+      "type": "registry:theme",
+      "dependencies": [
+        "@fontsource/noto-naskh-arabic",
+        "@fontsource/noto-sans-arabic"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/theme-diwan.css",
+          "type": "registry:file",
+          "target": "~/styles/theme-diwan.css"
+        }
+      ],
+      "css": {
+        "@import \"../styles/theme-diwan.css\"": {}
+      }
+    },
+    {
+      "name": "theme-zellij",
+      "type": "registry:theme",
+      "dependencies": [
+        "@fontsource/alexandria"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/theme-zellij.css",
+          "type": "registry:file",
+          "target": "~/styles/theme-zellij.css"
+        }
+      ],
+      "css": {
+        "@import \"../styles/theme-zellij.css\"": {}
+      }
+    },
+    {
+      "name": "start",
+      "type": "registry:component",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/arabic",
+        "moeghashim/bannaa-ui/theme-bannaa",
+        "moeghashim/bannaa-ui/theme-terminal",
+        "moeghashim/bannaa-ui/theme-diwan",
+        "moeghashim/bannaa-ui/theme-zellij"
+      ],
+      "files": [
+        {
+          "path": "src/components/bannaa.tsx",
+          "type": "registry:file",
+          "target": "@components/bannaa.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sales-chart",
+      "type": "registry:component",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "chart",
+        "card",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/chart-base.tsx",
+          "type": "registry:file",
+          "target": "@components/chart-base.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart-line",
+      "type": "registry:component",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/sales-chart"
+      ],
+      "files": [
+        {
+          "path": "src/components/chart-line.tsx",
+          "type": "registry:file",
+          "target": "@components/chart-line.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart-bar",
+      "type": "registry:component",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/sales-chart"
+      ],
+      "files": [
+        {
+          "path": "src/components/chart-bar.tsx",
+          "type": "registry:file",
+          "target": "@components/chart-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/chart-line",
+        "table",
+        "input",
+        "dialog",
+        "checkbox"
+      ],
+      "files": [
+        {
+          "path": "src/components/dashboard.tsx",
+          "type": "registry:file",
+          "target": "@components/dashboard.tsx"
+        },
+        {
+          "path": "src/components/dashboard.css",
+          "type": "registry:file",
+          "target": "@components/dashboard.css"
+        },
+        {
+          "path": "src/components/orders.tsx",
+          "type": "registry:file",
+          "target": "@components/orders.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  padding: 10px 16px;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  background: #1b1c1f;
+  color: #e9eaec;
+  color-scheme: dark;
+}
+.strip div {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.strip span {
+  color: #a5a8af;
+  margin-inline-end: 6px;
+}
+.strip button {
+  border: 0;
+  background: transparent;
+  color: #d5d7db;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.strip button:hover {
+  background: #2c2e33;
+}
+.strip button[aria-pressed="true"] {
+  background: #e9eaec;
+  color: #1b1c1f;
+}
+.strip :focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 1px;
+}
+.strip a {
+  color: inherit;
+}
+.strip button {
+  white-space: nowrap;
+}
+.strip div {
+  flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
