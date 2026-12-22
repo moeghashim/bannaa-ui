@@ -125,3 +125,7 @@ The login, invoice, chat and state blocks use [Lucide](https://lucide.dev/) icon
 - [Zod](https://zod.dev) (MIT) provides runtime validation, type inference and JSON Schema export.
 - The Empty component comes from the shadcn/ui registry (MIT).
 - [json-render](https://json-render.dev/docs) informed the catalogue design. The optional server example uses the [AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data) API. Neither is a runtime dependency.
+
+## Hijri dates
+
+The picker uses [Lucide](https://lucide.dev/license) icons (ISC). Conversion uses the platform’s Intl calendar data. Reference dates in tests come from [Today’s Islamic Date, Umm al-Qura month starts](https://todaysislamicdate.com/en/umm-al-qura/).

@@ -175,3 +175,11 @@ export async function generateScreen(prompt: string) {
 ```
 
 For VS Code, run `npx shadcn@latest mcp init --client vscode` and start the server in the MCP panel. See [agent setup](skills/bannaa-ui/references/setup.md). Dev and production builds generate [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and [llms-full.txt](https://moeghashim.github.io/bannaa-ui/llms-full.txt) from the registry.
+
+## Hijri dates
+
+The `date-picker` item includes `hijri`. Use `<DatePicker onValueChange={save} />` for one ISO date or `<DatePicker mode="range" onValueChange={saveRange} />` for a sorted pair. Pass `value` for controlled use or `defaultValue` for an initial selection. Type YYYY-MM-DD in the displayed calendar with either digit set.
+
+The picker follows Bannaa settings. Override `calendar`, `digits`, `locale`, `labels` or `showCalendarToggle`. Set ISO `min`, `max` and `today`, or pass a `disabled(date)` predicate. Weeks start on Sunday (`weekStartsOn={0}`) and `weekend` defaults to Friday and Saturday ([5, 6]). Use Page Up and Page Down for months, with Shift for years.
+
+The standalone `hijri` item uses Intl Umm al-Qura data for AH 1300–1600 (1882-11-12 through 2174-11-25). Invalid or unsupported dates throw RangeError. `toHijri(iso)` returns { year, month, day } and `fromHijri(date)` reverses it. `addHijriMonths(date, n)` and `addHijriYears(date, n)` clamp the day. `hijriMonthLength(year, month)` counts days and `hijriMonthGrid(year, month, weekStartsOn)` returns weeks of ISO dates padded with nulls.

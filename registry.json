@@ -441,6 +441,40 @@
           "target": "@components/screen-catalogue.tsx"
         }
       ]
+    },
+    {
+      "name": "hijri",
+      "type": "registry:lib",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/hijri.ts",
+          "type": "registry:file",
+          "target": "@lib/hijri.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:component",
+      "dependencies": [
+        "lucide-react",
+        "@ui-sdk/react@0.1.0-beta.26"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "moeghashim/bannaa-ui/hijri",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/components/date-picker.tsx",
+          "type": "registry:file",
+          "target": "@components/date-picker.tsx"
+        }
+      ]
     }
   ]
 }

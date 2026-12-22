@@ -1,3 +1,4 @@
+import { DatePicker } from "@/components/date-picker"
 import { SelectInput, SelectList } from "@ui-sdk/react/select"
 import { useState } from "react"
 import { ChartLine } from "@/components/chart-line"
@@ -42,6 +43,10 @@ export function Gallery() {
   return (
     <main className="mx-auto grid max-w-4xl gap-8 p-6">
       <h1 className="text-3xl">معرض المكوّنات</h1>
+      <section className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <DatePicker />
+        <DatePicker mode="range" />
+      </section>
       <Card>
         <CardHeader>
           <CardTitle>إعدادات المتجر</CardTitle>
