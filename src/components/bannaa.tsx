@@ -11,7 +11,7 @@ import type { Calendar, Digits } from "@/lib/arabic"
 
 export const themes = ["bannaa", "terminal", "diwan", "zellij"] as const
 export type Settings = {
-  theme: (typeof themes)[number]
+  theme: (typeof themes)[number] | (string & Record<never, never>)
   mode: "dark" | "light"
   digits: Digits
   calendar: Calendar
@@ -74,29 +74,47 @@ function initialize(
 const subscribe = () => () => {}
 export function BannaaProvider({
   children,
+  themes: extraThemes = [],
+  defaultTheme = defaults.theme,
   hash = false,
   nonce,
 }: {
   children: ReactNode
+  themes?: readonly string[]
+  defaultTheme?: Settings["theme"]
   hash?: boolean
   nonce?: string
 }) {
-  const [settings, set] = useState(defaults)
+  const names = [
+    ...themes,
+    ...extraThemes.filter((name) => /^[a-zA-Z0-9_-]+$/.test(name)),
+  ]
+  const fallback = names.includes(defaultTheme) ? defaultTheme : defaults.theme
+  const [settings, set] = useState({ ...defaults, theme: fallback })
+  const registered = JSON.stringify(names)
   const server = useSyncExternalStore(
     subscribe,
     () => false,
     () => true
   )
   useLayoutEffect(() => {
-    const load = () => set(initialize(defaults, themes, hash))
+    const load = () =>
+      set(
+        initialize(
+          { ...defaults, theme: fallback },
+          JSON.parse(registered),
+          hash
+        )
+      )
     load()
     if (hash) {
       addEventListener("hashchange", load)
       return () => removeEventListener("hashchange", load)
     }
-  }, [hash])
+  }, [hash, registered, fallback])
   function update(change: Partial<Settings>) {
     const next = { ...settings, ...change }
+    if (!names.includes(next.theme)) next.theme = fallback
     try {
       localStorage.setItem("bannaa", JSON.stringify(next))
     } catch {
@@ -118,9 +136,9 @@ export function BannaaProvider({
               "(" +
               initialize.toString() +
               ")(" +
-              JSON.stringify(defaults) +
+              JSON.stringify({ ...defaults, theme: fallback }) +
               "," +
-              JSON.stringify(themes) +
+              registered +
               "," +
               hash +
               ")",

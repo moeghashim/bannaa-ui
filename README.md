@@ -61,13 +61,15 @@ Set `data-theme="terminal"` on the root or a section. Add `class="dark"` to the 
 
 With the provider, call `const { update } = useBannaa()` in your component. In an event handler, call `update({ theme: "terminal", digits: "arab", calendar: "islamic-umalqura" })`. Preferences persist independently. The other choices are `latn` and `gregory`.
 
+For a custom theme, import its CSS and register the name alongside the built-ins with `<BannaaProvider themes={["acme"]} defaultTheme="acme">`. Use letters A–Z, digits, hyphens and underscores. A saved theme takes priority if still registered. Otherwise the provider uses the default, or Bannaa if the default is unknown.
+
 ## For coding agents
 
 Run the matching install command above. Keep the shadcn components and use the installed files directly.
 
-- Pass `arabicFilter` from `@/lib/arabic` to UI SDK list filters. Searching for احمد finds أحمد. Use `matchRanges` for original string offsets.
+- Pass `arabicFilter` from `@/lib/arabic` to UI SDK list filters. Searching for احمد finds أحمد. Persian ی and ک match Arabic ي and ك. Filters and highlights ignore surrounding spaces. Use `matchRanges` for original string offsets.
 - Format ISO dates in UTC with `formatDate`. Use `formatNumber`, `formatCurrency`, `parseNumber` and `plural` for numbers and Arabic copy.
-- Give `ChartLine` or `ChartBar` ordered data as `{ label, current, previous? }[]`. Time starts on the left. Use `timeDirection="rtl"` to put the first item on the right. Legends, tooltips and tables stay RTL.
+- Give `ChartLine` or `ChartBar` ordered data as `{ label, current, previous? }[]`. Pass a descriptive `title` for the plot and table. Time starts on the left. Use `timeDirection="rtl"` to put the first item on the right. Legends, tooltips and tables stay RTL.
 - In this repo, run `npm ci`, `npx playwright install chromium`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `bash tests/install.sh`. Set `BASE_PATH` to change the site path from `/bannaa-ui/`.
 
 **Pre-merge verification.** GitHub item names above resolve from main after merge. We ran the install commands with local registry JSON in place of those names. We also installed `theme-terminal#foundation` from GitHub. The unqualified GitHub installs have not been verified yet.

@@ -10,6 +10,13 @@ import {
   parseNumber,
   plural,
 } from "../src/lib/arabic.ts"
+test("phone keyboards and whitespace use the same search and highlight rules", () => {
+  const label = "كِتابي"
+  const query = "  کتابی "
+  assert.ok(arabicFilter({ label }, query))
+  assert.deepEqual(matchRanges(label, query), [[0, label.length]])
+  assert.equal(fold("کی"), "كي")
+})
 test("search", () => {
   assert.equal(
     fold("أَحْمـد إآٱ مؤمن ئ مدرسة هدى ١۲"),

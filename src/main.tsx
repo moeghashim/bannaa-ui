@@ -21,7 +21,7 @@ function Options<K extends keyof Settings>({
   values: readonly Settings[K][]
 }) {
   const prefs = useBannaa()
-  const labels = {
+  const labels: Record<string, string> = {
     bannaa: "بنّاء",
     terminal: "طرفية",
     diwan: "ديوان",

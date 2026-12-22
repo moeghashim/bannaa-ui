@@ -7,8 +7,9 @@ Bannaa UI makes it easy for people and coding agents to build Arabic, right-to-l
 - **We extend shadcn/ui; we do not fork it.** shadcn already ships styled, right-to-left components on UI SDK (`shadcn init -b ui-sdk --rtl`). We add what is missing: Arabic text handling, themes, an RTL data table, Hijri dates, charts, blocks and generation.
 - **The repo is the registry.** A root `registry.json` lets anyone run `npx shadcn@latest add moeghashim/bannaa-ui/<item>`. No package, server or account needed.
 - **React only**, Tailwind CSS 4. Components are copied into the user's project and are theirs to edit.
-- **Four themes**, each light and dark, each installable alone and at any later time: Bannaa, Terminal, Diwan, Zellij. `preview/index.html` is the visual target.
+- **Four themes**, each light and dark, each installable alone and at any later time: Bannaa, Terminal, Diwan, Zellij. `design/dashboard.html` is the visual target.
 - **Charts run left to right by default**, with a `timeDirection="rtl"` option. Titles, legends, tooltips and tables remain RTL.
+- **Custom themes** can be registered with the provider alongside the four built-ins.
 - **Digits and calendar are settings**: `latn` or `arab`, Gregorian or Umm al-Qura. A theme never changes them.
 - **Licence:** MIT for our code. Adapted code keeps its original notice. See `CREDITS.md`.
 

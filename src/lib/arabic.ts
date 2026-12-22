@@ -7,7 +7,8 @@ export function fold(s: string) {
   return latin(s.normalize("NFD").toLowerCase())
     .replace(/[\p{M}ـ]/gu, "")
     .replace(/ٱ/g, "ا")
-    .replace(/ى/g, "ي")
+    .replace(/[ىی]/g, "ي")
+    .replace(/ک/g, "ك")
     .replace(/ة/g, "ه")
 }
 export function arabicFilter(
@@ -19,7 +20,7 @@ export function arabicFilter(
 }
 // Half-open UTF-16 offsets for String.slice, including trailing vowel marks.
 export function matchRanges(text: string, query: string) {
-  const q = fold(query),
+  const q = fold(query.trim()),
     ranges: [number, number][] = []
   if (!q) return ranges
   let normalized = ""
