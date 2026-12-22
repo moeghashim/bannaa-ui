@@ -8,7 +8,7 @@ Bannaa UI makes it easy for people and coding agents to build Arabic, right-to-l
 - **The repo is the registry.** A root `registry.json` lets anyone run `npx shadcn@latest add moeghashim/bannaa-ui/<item>`. No package, server or account needed.
 - **React only**, Tailwind CSS 4. Components are copied into the user's project and are theirs to edit.
 - **Four themes**, each light and dark, each installable alone and at any later time: Bannaa, Terminal, Diwan, Zellij. `preview/index.html` is the visual target.
-- **Charts run right to left by default**, with a `timeDirection` option for left to right.
+- **Charts run left to right by default**, with a `timeDirection="rtl"` option. Titles, legends, tooltips and tables remain RTL.
 - **Digits and calendar are settings**: `latn` or `arab`, Gregorian or Umm al-Qura. A theme never changes them.
 - **Licence:** MIT for our code. Adapted code keeps its original notice. See `CREDITS.md`.
 
