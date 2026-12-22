@@ -50,7 +50,17 @@ Set `<html lang="ar" dir="rtl">` and wrap your app in `BannaaProvider` from `@/c
 
 ## For coding agents
 
-Give your agent [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and the [Bannaa skill](skills/bannaa-ui/SKILL.md), or copy the agent prompt from the home page. [Skill installation and MCP setup](docs/guide.md#generate-arabic-screens).
+Works with Codex, Claude Code, Amp, T3 Code, Grok, Cursor, Copilot, Gemini CLI, OpenCode and others. Run this in your project or an empty folder.
+
+```sh
+npx skills@latest add moeghashim/bannaa-ui --skill bannaa-ui -a universal claude-code -y
+```
+
+Then ask your agent.
+
+> Use the bannaa-ui skill. Create a new Arabic app with a customers page: a table of customers with search, filters and bulk editing, in the Terminal theme.
+
+[Steps for each agent, Grok Bot and MCP](docs/agents.md) · [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) · [The skill](skills/bannaa-ui/SKILL.md)
 
 ## Make a theme
 

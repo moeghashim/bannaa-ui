@@ -228,7 +228,7 @@ export async function generateScreen(prompt: string) {
 }
 ```
 
-For VS Code, run `npx shadcn@latest mcp init --client vscode` and start the server in the MCP panel. See [agent setup](../skills/bannaa-ui/references/setup.md). Dev and production builds generate [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and [llms-full.txt](https://moeghashim.github.io/bannaa-ui/llms-full.txt) from the registry.
+See [setup for each coding agent](agents.md), including MCP. Dev and production builds generate [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and [llms-full.txt](https://moeghashim.github.io/bannaa-ui/llms-full.txt) from the registry.
 
 ## Hijri dates
 
