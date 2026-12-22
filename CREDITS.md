@@ -117,3 +117,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 The login, invoice, chat and state blocks use [Lucide](https://lucide.dev/) icons through `lucide-react` ([ISC and MIT licences](https://github.com/lucide-icons/lucide/blob/main/LICENSE)).
+## Theme maker
+
+[Culori](https://github.com/Evercoder/culori) and [its TypeScript definitions](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/culori) provide OKLCH conversion, gamut mapping and luminance calculations (MIT). Generated themes reuse the Fontsource families above.

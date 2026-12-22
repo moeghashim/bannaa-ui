@@ -99,3 +99,24 @@ Open [the blocks gallery](https://moeghashim.github.io/bannaa-ui/?blocks) for wo
 | `states` | `States` accepts `state` (`empty`, `noResults`, `error`, `forbidden`, `offline` or `loading`) and optional `onAction`. |
 
 Override Arabic copy with `labels`, or with `title`, `description` and `action` on `States`.
+## Make a theme
+
+Open [the theme maker](https://moeghashim.github.io/bannaa-ui/?themes) to preview the dashboard, share a palette or download a shadcn theme. Everything runs in your browser.
+
+From a checkout with dependencies installed and Node 22.18 or newer, run
+
+```sh
+node scripts/create-theme.mjs --name acme --brand "#0B6E4F"
+```
+
+The script writes `theme-acme.css` and `theme-acme.json` in the current directory. Copy the JSON to a shadcn project and run
+
+```sh
+npx shadcn@latest add ./theme-acme.json
+```
+
+Import `@/components/theme-acme.css` and set `data-theme="acme"` on a wrapper around your components. Toggle the `dark` class on that same wrapper. The built-in provider still manages the four bundled themes.
+
+The CLI and `createTheme(options)` in [the generator](src/lib/create-theme.ts) accept the same fields. Use a lowercase slug starting with a letter and six-digit hex colours. Optional flags are `--second`, `--warmth` (warm, neutral, cool), `--corners` (soft, square, round), `--font` (baloo, plex, naskh, alexandria) and `--structure` (cards, grid, lines, sidebar).
+
+The result includes `css`, the registry `item`, normalized `options` and `light` and `dark` reports. Each report lists tokens, adjustments and minimum contrast ratios for text (4.5:1) and controls, focus and charts (3:1). Each role keeps the input colour when it passes across its surfaces. Otherwise the generator searches OKLCH lightness at the original hue, reducing chroma at the sRGB boundary.
