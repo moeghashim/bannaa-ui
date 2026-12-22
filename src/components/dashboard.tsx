@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dialog"
 import { formatDate, formatNumber, parseNumber, plural } from "@/lib/arabic"
 import { useBannaa } from "./bannaa"
-import { Orders, day, type Order, type Translate } from "./orders"
+import { Orders, day, type Order, type Translate } from "./orders-table"
 import { ChartLine } from "./chart-line"
 import "./dashboard.css"
 const days = Array.from({ length: 60 }, (_, a) => {

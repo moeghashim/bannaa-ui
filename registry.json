@@ -7,7 +7,9 @@
       "name": "arabic",
       "type": "registry:lib",
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/hijri"
+      ],
       "files": [
         {
           "path": "src/lib/arabic.ts",
@@ -107,8 +109,16 @@
           "path": "src/components/bannaa.tsx",
           "type": "registry:file",
           "target": "@components/bannaa.tsx"
+        },
+        {
+          "path": "src/components/themes-components.css",
+          "type": "registry:file",
+          "target": "~/styles/themes-components.css"
         }
-      ]
+      ],
+      "css": {
+        "@import \"../styles/themes-components.css\"": {}
+      }
     },
     {
       "name": "sales-chart",
@@ -166,10 +176,9 @@
       ],
       "registryDependencies": [
         "moeghashim/bannaa-ui/chart-line",
-        "table",
+        "moeghashim/bannaa-ui/orders-table",
         "input",
-        "dialog",
-        "checkbox"
+        "dialog"
       ],
       "files": [
         {
@@ -181,11 +190,298 @@
           "path": "src/components/dashboard.css",
           "type": "registry:file",
           "target": "@components/dashboard.css"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:component",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start"
+      ],
+      "files": [
+        {
+          "path": "src/components/data-table/cells.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/cells.tsx"
         },
+        {
+          "path": "src/components/data-table/drag-select.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/drag-select.ts"
+        },
+        {
+          "path": "src/components/data-table/filters.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/filters.tsx"
+        },
+        {
+          "path": "src/components/data-table/footer.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/footer.tsx"
+        },
+        {
+          "path": "src/components/data-table/header.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/header.tsx"
+        },
+        {
+          "path": "src/components/data-table/hooks.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/hooks.ts"
+        },
+        {
+          "path": "src/components/data-table/index.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/index.tsx"
+        },
+        {
+          "path": "src/components/data-table/labels.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/labels.ts"
+        },
+        {
+          "path": "src/components/data-table/logic.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/logic.ts"
+        },
+        {
+          "path": "src/components/data-table/option-picker.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/option-picker.tsx"
+        },
+        {
+          "path": "src/components/data-table/parts.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/parts.tsx"
+        },
+        {
+          "path": "src/components/data-table/record-table.css",
+          "type": "registry:file",
+          "target": "@components/data-table/record-table.css"
+        },
+        {
+          "path": "src/components/data-table/reorder.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/reorder.ts"
+        },
+        {
+          "path": "src/components/data-table/types.ts",
+          "type": "registry:file",
+          "target": "@components/data-table/types.ts"
+        },
+        {
+          "path": "src/components/data-table/virtual.tsx",
+          "type": "registry:file",
+          "target": "@components/data-table/virtual.tsx"
+        }
+      ]
+    },
+    {
+      "name": "orders-table",
+      "type": "registry:component",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/data-table",
+        "button",
+        "checkbox",
+        "table"
+      ],
+      "files": [
         {
           "path": "src/components/orders.tsx",
           "type": "registry:file",
           "target": "@components/orders.tsx"
+        },
+        {
+          "path": "src/components/orders-table.tsx",
+          "type": "registry:file",
+          "target": "@components/orders-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "login",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/components/login.tsx",
+          "type": "registry:file",
+          "target": "@components/login.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:block",
+      "dependencies": [],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "input",
+        "switch",
+        "dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/settings.tsx",
+          "type": "registry:file",
+          "target": "@components/settings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "invoice",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/components/invoice.tsx",
+          "type": "registry:file",
+          "target": "@components/invoice.tsx"
+        },
+        {
+          "path": "src/components/invoice.css",
+          "type": "registry:file",
+          "target": "@components/invoice.css"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/components/chat.tsx",
+          "type": "registry:file",
+          "target": "@components/chat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "states",
+      "type": "registry:block",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "card",
+        "button",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "path": "src/components/states.tsx",
+          "type": "registry:file",
+          "target": "@components/states.tsx"
+        }
+      ]
+    },
+    {
+      "name": "generate",
+      "type": "registry:component",
+      "description": "Render validated Arabic screen specs, including streaming snapshots.",
+      "dependencies": [
+        "zod@^4"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/chart-line",
+        "moeghashim/bannaa-ui/chart-bar",
+        "button",
+        "alert",
+        "badge",
+        "card",
+        "empty",
+        "label",
+        "input",
+        "textarea",
+        "switch",
+        "select",
+        "tabs",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/components/generate.tsx",
+          "type": "registry:file",
+          "target": "@components/generate.tsx"
+        },
+        {
+          "path": "src/components/screen-catalogue.tsx",
+          "type": "registry:file",
+          "target": "@components/screen-catalogue.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hijri",
+      "type": "registry:lib",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/hijri.ts",
+          "type": "registry:file",
+          "target": "@lib/hijri.ts"
+        },
+        {
+          "path": "src/lib/hijri-data.ts",
+          "type": "registry:file",
+          "target": "@lib/hijri-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:component",
+      "dependencies": [
+        "lucide-react",
+        "@ui-sdk/react@0.1.0-beta.26"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "moeghashim/bannaa-ui/hijri",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/components/date-picker.tsx",
+          "type": "registry:file",
+          "target": "@components/date-picker.tsx"
         }
       ]
     }

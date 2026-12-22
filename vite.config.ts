@@ -9,6 +9,15 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
+      // Defer Recharts in the site catalogue without changing installed files.
+      "@/components/chart-line": resolve(
+        import.meta.dirname,
+        "./src/site-charts.tsx"
+      ),
+      "@/components/chart-bar": resolve(
+        import.meta.dirname,
+        "./src/site-charts.tsx"
+      ),
       "@": resolve(import.meta.dirname, "./src"),
     },
   },

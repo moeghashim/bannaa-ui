@@ -15,7 +15,7 @@ Bannaa UI makes it easy for people and coding agents to build Arabic, right-to-l
 
 ## Milestones
 
-Each one is a pull request that also updates the README.
+Milestones 1–4 are built. Launch is next.
 
 1. **Foundation.** Registry, `start` item, four themes, Arabic core (search, digits, dates, plurals), charts, the real dashboard as an installable block, and the live site replacing the mockup.
 2. **Data table.** The Signalt table adapted for RTL, Arabic labels, Arabic search and all four themes.

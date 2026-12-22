@@ -2,11 +2,11 @@
 
 # Bannaa UI · بنّاء
 
-**Build Arabic, right-to-left software that feels native. For people and coding agents.**
+Build Arabic RTL apps with React, shadcn/ui and Vercel UI SDK. Copy a screen into your project or generate one from a structured description.
 
 واجهات عربية جاهزة للبناء، من اليمين إلى اليسار
 
-[**Live preview →**](https://moeghashim.github.io/bannaa-ui/) · [Plan](PLAN.md) · [Credits](CREDITS.md)
+[**Live preview →**](https://moeghashim.github.io/bannaa-ui/) · [English](https://moeghashim.github.io/bannaa-ui/?lang=en) · [Install](https://moeghashim.github.io/bannaa-ui/?install) · [Credits](CREDITS.md)
 
 </div>
 
@@ -14,66 +14,51 @@
 
 Each link opens the live preview in that theme. Every theme has light and dark modes.
 
-| [Bannaa · بنّاء](https://moeghashim.github.io/bannaa-ui/#bannaa) | [Terminal · طرفية](https://moeghashim.github.io/bannaa-ui/#terminal) |
+| [Bannaa · بنّاء](https://moeghashim.github.io/bannaa-ui/?dashboard#bannaa) | [Terminal · طرفية](https://moeghashim.github.io/bannaa-ui/?dashboard#terminal) |
 | --- | --- |
-| [![Arabic store dashboard in the warm cream and green Bannaa theme](.github/assets/bannaa.png)](https://moeghashim.github.io/bannaa-ui/#bannaa) | [![The same dashboard in the monospace Terminal theme](.github/assets/terminal.png)](https://moeghashim.github.io/bannaa-ui/#terminal) |
-| [**Diwan · ديوان**](https://moeghashim.github.io/bannaa-ui/#diwan) | [**Zellij · زليج**](https://moeghashim.github.io/bannaa-ui/#zellij) |
-| [![The same dashboard in the ruled black and red Diwan theme](.github/assets/diwan.png)](https://moeghashim.github.io/bannaa-ui/#diwan) | [![The same dashboard in the cobalt and saffron Zellij theme](.github/assets/zellij.png)](https://moeghashim.github.io/bannaa-ui/#zellij) |
+| [![Arabic store dashboard in the warm cream and green Bannaa theme](.github/assets/bannaa.png)](https://moeghashim.github.io/bannaa-ui/?dashboard#bannaa) | [![The same dashboard in the monospace Terminal theme](.github/assets/terminal.png)](https://moeghashim.github.io/bannaa-ui/?dashboard#terminal) |
+| [**Diwan · ديوان**](https://moeghashim.github.io/bannaa-ui/?dashboard#diwan) | [**Zellij · زليج**](https://moeghashim.github.io/bannaa-ui/?dashboard#zellij) |
+| [![The same dashboard in the ruled black and red Diwan theme](.github/assets/diwan.png)](https://moeghashim.github.io/bannaa-ui/?dashboard#diwan) | [![The same dashboard in the cobalt and saffron Zellij theme](.github/assets/zellij.png)](https://moeghashim.github.io/bannaa-ui/?dashboard#zellij) |
 
-## Run the dashboard
+## Start with one command
 
-Use Node 24 and npm. Tested with React 19, Tailwind 4, shadcn 4.24.1 and UI SDK **0.1.0-beta.26** (Nova, RTL). UI SDK is in beta. Check its list filters and keyboard behaviour when upgrading.
-
-**New Vite project**
+**New project.** This creates a Vite app in `demo` with the dashboard, Arabic helpers, local fonts and all four themes.
 
 ```sh
 npx shadcn@latest init -t vite -b ui-sdk --rtl -d -y -n demo --no-monorepo moeghashim/bannaa-ui/dashboard
 ```
 
-**Existing shadcn project** with UI SDK, RTL and Tailwind 4
+Then [paste the entry point](docs/guide.md#run-the-dashboard) and run `npm run dev`.
+
+**Existing project** using shadcn, UI SDK, RTL and Tailwind CSS 4
 
 ```sh
-npx shadcn@latest add moeghashim/bannaa-ui/dashboard
+npx shadcn@latest add moeghashim/bannaa-ui/start
 ```
 
-The dashboard includes `start`, which installs the Arabic helpers, settings, four themes and local fonts. Use `start` instead of `dashboard` for an empty app. The CLI leaves your entry point alone. In the Vite project, replace `src/main.tsx` with this and run `npm run dev`.
+Set `<html lang="ar" dir="rtl">` and wrap your app in `BannaaProvider` from `@/components/bannaa`. UI SDK is in beta. [Tested versions and Next.js notes](docs/guide.md#run-the-dashboard).
 
-```tsx
-import "./index.css"
-import { createRoot } from "react-dom/client"
-import { BannaaProvider } from "@/components/bannaa"
-import { Dashboard } from "@/components/dashboard"
+## What’s inside
 
-createRoot(document.getElementById("root")!).render(
-  <BannaaProvider><Dashboard /></BannaaProvider>
-)
-```
-
-Set `<html lang="ar" dir="rtl">` in the document for the first paint. In Next.js, add `suppressHydrationWarning` to that element and put the provider first inside the body. Replace any existing theme provider so only one controls dark mode. For a strict content security policy, pass the script nonce via `nonce`.
-
-## Add a theme later
-
-```sh
-npx shadcn@latest add moeghashim/bannaa-ui/theme-terminal
-```
-
-Set `data-theme="terminal"` on the root or a section. Add `class="dark"` to the same element for dark mode. The CLI imports the CSS automatically for the standard Vite and Next.js layouts. If your global CSS is deeper, adjust the relative path to the project’s `styles` folder.
-
-With the provider, call `const { update } = useBannaa()` in your component. In an event handler, call `update({ theme: "terminal", digits: "arab", calendar: "islamic-umalqura" })`. Preferences persist independently. The other choices are `latn` and `gregory`.
-
-For a custom theme, import its CSS and register the name alongside the built-ins with `<BannaaProvider themes={["acme"]} defaultTheme="acme">`. Use letters A–Z, digits, hyphens and underscores. A saved theme takes priority if still registered. Otherwise the provider uses the default, or Bannaa if the default is unknown.
+| Try it | Use it |
+| --- | --- |
+| [Arabic search, dates, digits and plurals](https://moeghashim.github.io/bannaa-ui/) | [Arabic helpers](docs/guide.md#arabic-helpers-and-charts) |
+| [Components, charts and date picker](https://moeghashim.github.io/bannaa-ui/?components) | [Umm al-Qura coverage](docs/guide.md#hijri-dates) · [Component checks and limits](docs/component-status.md) |
+| [Store dashboard](https://moeghashim.github.io/bannaa-ui/?dashboard) | [Sortable, editable data table](docs/guide.md#data-table) |
+| [Login, settings, invoice, chat and states](https://moeghashim.github.io/bannaa-ui/?blocks) | [Block APIs](docs/guide.md#arabic-screens) |
 
 ## For coding agents
 
-Run the matching install command above. Keep the shadcn components and use the installed files directly.
+Give your agent [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and the [Bannaa skill](skills/bannaa-ui/SKILL.md), or copy the agent prompt from the home page. [Skill installation and MCP setup](docs/guide.md#generate-arabic-screens).
 
-- Pass `arabicFilter` from `@/lib/arabic` to UI SDK list filters. Searching for احمد finds أحمد. Persian ی and ک match Arabic ي and ك. Filters and highlights ignore surrounding spaces. Use `matchRanges` for original string offsets.
-- Format ISO dates in UTC with `formatDate`. Use `formatNumber`, `formatCurrency`, `parseNumber` and `plural` for numbers and Arabic copy.
-- Give `ChartLine` or `ChartBar` ordered data as `{ label, current, previous? }[]`. Pass a descriptive `title` for the plot and table. Time starts on the left. Use `timeDirection="rtl"` to put the first item on the right. Legends, tooltips and tables stay RTL.
-- In this repo, run `npm ci`, `npx playwright install chromium`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `bash tests/install.sh`. Set `BASE_PATH` to change the site path from `/bannaa-ui/`.
+## Make a theme
 
-**Pre-merge verification.** GitHub item names above resolve from main after merge. We ran the install commands with local registry JSON in place of those names. We also installed `theme-terminal#foundation` from GitHub. The unqualified GitHub installs have not been verified yet.
+[Preview and download a theme](https://moeghashim.github.io/bannaa-ui/?themes). After installing the JSON, import its CSS and register its name with `<BannaaProvider themes={["acme"]} defaultTheme="acme">`. A saved preference takes priority. [CLI, contrast checks and setup](docs/guide.md#make-a-theme).
+
+## Generate screens
+
+[Edit a recorded example](https://moeghashim.github.io/bannaa-ui/?generate). The preview makes no model calls. Use the catalogue with your own provider, validate its JSON and pass snapshots to `GeneratedScreen`. [Renderer and server example](docs/guide.md#generate-arabic-screens).
 
 ## Credits and licence
 
-Built on [shadcn/ui](https://ui.shadcn.com) and [UI SDK](https://ui-sdk.dev). See [credits](CREDITS.md) and the [MIT licence](LICENSE). The Bannaa name and logo are excluded.
+Built on shadcn/ui and Vercel UI SDK, with Signalt’s table by Codehagen, Recharts and HijriDate. [All credits and fonts](CREDITS.md) · [MIT licence](LICENSE). The Bannaa name and logo are excluded.

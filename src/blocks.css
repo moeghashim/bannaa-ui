@@ -1,0 +1,14 @@
+@media print {
+  #root:has(.blocks-page) > :is(header, footer),
+  .blocks-page > :not([data-block="invoice"]),
+  .blocks-page section > bdi {
+    display: none;
+  }
+  .blocks-page,
+  .blocks-page section {
+    padding: 0;
+    margin: 0;
+    border: none;
+    max-width: none;
+  }
+}
