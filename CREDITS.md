@@ -120,3 +120,8 @@ The login, invoice, chat and state blocks use [Lucide](https://lucide.dev/) icon
 ## Theme maker
 
 [Culori](https://github.com/Evercoder/culori) and [its TypeScript definitions](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/culori) provide OKLCH conversion, gamut mapping and luminance calculations (MIT). Generated themes reuse the Fontsource families above.
+## Screen generation
+
+- [Zod](https://zod.dev) (MIT) provides runtime validation, type inference and JSON Schema export.
+- The Empty component comes from the shadcn/ui registry (MIT).
+- [json-render](https://json-render.dev/docs) informed the catalogue design. The optional server example uses the [AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data) API. Neither is a runtime dependency.

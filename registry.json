@@ -405,6 +405,42 @@
           "target": "@components/states.tsx"
         }
       ]
+    },
+    {
+      "name": "generate",
+      "type": "registry:component",
+      "description": "Render validated Arabic screen specs, including streaming snapshots.",
+      "dependencies": [
+        "zod@^4"
+      ],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/chart-line",
+        "moeghashim/bannaa-ui/chart-bar",
+        "button",
+        "alert",
+        "badge",
+        "card",
+        "empty",
+        "label",
+        "input",
+        "textarea",
+        "switch",
+        "select",
+        "tabs",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/components/generate.tsx",
+          "type": "registry:file",
+          "target": "@components/generate.tsx"
+        },
+        {
+          "path": "src/components/screen-catalogue.tsx",
+          "type": "registry:file",
+          "target": "@components/screen-catalogue.tsx"
+        }
+      ]
     }
   ]
 }

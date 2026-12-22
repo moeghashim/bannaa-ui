@@ -120,3 +120,58 @@ Import `@/components/theme-acme.css` and set `data-theme="acme"` on a wrapper ar
 The CLI and `createTheme(options)` in [the generator](src/lib/create-theme.ts) accept the same fields. Use a lowercase slug starting with a letter and six-digit hex colours. Optional flags are `--second`, `--warmth` (warm, neutral, cool), `--corners` (soft, square, round), `--font` (baloo, plex, naskh, alexandria) and `--structure` (cards, grid, lines, sidebar).
 
 The result includes `css`, the registry `item`, normalized `options` and `light` and `dark` reports. Each report lists tokens, adjustments and minimum contrast ratios for text (4.5:1) and controls, focus and charts (3:1). Each role keeps the input colour when it passes across its surfaces. Otherwise the generator searches OKLCH lightness at the original hue, reducing chroma at the sRGB boundary.
+## Generate Arabic screens
+
+Open [the playground](https://moeghashim.github.io/bannaa-ui/?generate) to replay four recorded examples, edit JSON live, or copy a prompt for your agent. The site makes no model calls.
+
+After these files reach main, run either command in your project. Both were tested with local sources before publication.
+
+```sh
+npx shadcn@latest add moeghashim/bannaa-ui/generate
+npx skills@latest add moeghashim/bannaa-ui --skill bannaa-ui
+```
+
+Under BannaaProvider, render a snapshot from any provider.
+
+```tsx
+import { GeneratedScreen } from "@/components/generate"
+
+<GeneratedScreen
+  spec={{ sections: [{ layout: "stack", items: [
+    { type: "input", name: "role", label: "المسمّى الوظيفي" },
+    { type: "button", action: "apply", label: "تقديم الطلب" }
+  ] }] }}
+  onAction={(action, values) => {
+    if (action === "apply") submitApplication(values.role)
+  }}
+/>
+```
+
+Pass `streaming` while replacing the spec with successive partial objects. Incomplete parts stay hidden until the stream ends. Override messages with `labels`. Actions receive named form strings using browser form semantics, so unchecked switches are omitted. Validate permissions and values on the server. Keep untrusted screens separate from sensitive forms.
+
+The screen-catalogue module exports `ScreenSpec`, `catalogue`, `screenSchema`, `screenJSONSchema`, `validateScreen` and `systemPrompt`. Add a schema and its matching render case there. Use validateScreen for untrusted JSON. It checks resource limits before schema validation. Limit request sizes before parsing.
+
+### Optional server example
+
+In a Vite SSR server with [AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data) and its OpenAI provider installed, keep the key in the server environment. JSON mode lets Bannaa check the full schema locally.
+
+```ts
+import { generateText, Output } from "ai"
+import { createOpenAI } from "@ai-sdk/openai"
+import { systemPrompt, validateScreen } from "@/components/screen-catalogue"
+
+export async function generateScreen(prompt: string) {
+  const openai = createOpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  const { output } = await generateText({
+    model: openai("gpt-4.1-mini"),
+    system: systemPrompt,
+    prompt,
+    output: Output.json(),
+  })
+  const result = validateScreen(output)
+  if (!result.success) throw new Error("Invalid screen")
+  return result.data
+}
+```
+
+For VS Code, run `npx shadcn@latest mcp init --client vscode` and start the server in the MCP panel. See [agent setup](skills/bannaa-ui/references/setup.md). Dev and production builds generate [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and [llms-full.txt](https://moeghashim.github.io/bannaa-ui/llms-full.txt) from the registry.
