@@ -40,7 +40,11 @@ function Message({ text }: { text: string }) {
       </pre>
     ) : (
       part.split(/\r?\n/).map((paragraph, j) => (
-        <p key={i + "-" + j} dir="auto" className="whitespace-pre-wrap">
+        <p
+          key={i + "-" + j}
+          dir="auto"
+          className="max-w-[75ch] whitespace-pre-wrap"
+        >
           {paragraph}
         </p>
       ))
@@ -147,9 +151,7 @@ export function ChatComposer({
       )}
       <form
         className={
-          compact
-            ? "grid grid-cols-[1fr_auto] items-center gap-3"
-            : "grid gap-3"
+          compact ? "grid grid-cols-[1fr_auto] items-end gap-3" : "grid gap-3"
         }
         onSubmit={(e) => {
           e.preventDefault()
@@ -157,7 +159,12 @@ export function ChatComposer({
         }}
       >
         <Textarea
-          className="max-h-32 dark:bg-transparent"
+          className={
+            compact
+              ? "max-h-32 min-h-11 resize-none md:py-2.5 dark:bg-transparent"
+              : "max-h-32 dark:bg-transparent"
+          }
+          rows={compact ? 1 : undefined}
           ref={input}
           dir={draft ? "auto" : undefined}
           aria-label={t.input}
@@ -196,7 +203,7 @@ export function ChatComposer({
         )}
         {streaming ? (
           <Button
-            className="justify-self-end"
+            className={compact ? "h-11 px-4" : "justify-self-end"}
             type="button"
             onClick={() => {
               onStop()
@@ -207,7 +214,10 @@ export function ChatComposer({
             {t.stop}
           </Button>
         ) : (
-          <Button className="justify-self-end" type="submit">
+          <Button
+            className={compact ? "h-11 px-4" : "justify-self-end"}
+            type="submit"
+          >
             <ArrowUp aria-hidden />
             {t.send}
           </Button>

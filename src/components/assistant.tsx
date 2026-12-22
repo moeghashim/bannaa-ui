@@ -150,14 +150,16 @@ export function Assistant({
         autoScroll={history.length > 0}
         scrollEdgeThreshold={4}
       >
-        <MessageScroller>
+        {/* Wider than its messages, so focus rings and the scrollbar fit beside them. */}
+        <MessageScroller className="@container -mx-3 w-auto">
           <MessageScrollerViewport aria-label={t.title}>
             <MessageScrollerContent
               role="log"
               aria-label={t.title}
               aria-live="off"
               aria-busy={!!pending}
-              className="p-2 wrap-anywhere"
+              // 100cqw - 100% is the scrollbar's width. Take it out of the padding.
+              className="py-2 ps-3 pe-[max(0px,calc(0.75rem-(100cqw-100%)))] wrap-anywhere"
             >
               {!history.length && (
                 <div className="m-auto max-w-md space-y-3 text-center">
@@ -185,7 +187,11 @@ export function Assistant({
                   labels={labels}
                 >
                   {"spec" in turn && (
-                    <div className="mt-3" inert={turn === pending}>
+                    <div
+                      // A chart or table brings its own card. Drop the outer one.
+                      className="mt-5 [&_[data-slot=card]:has([data-slot=card])]:contents [&_[data-slot=card]:has([data-slot=card])>[data-slot=card-content]]:p-0"
+                      inert={turn === pending}
+                    >
                       <GeneratedScreen
                         spec={turn.spec}
                         labels={labels}
