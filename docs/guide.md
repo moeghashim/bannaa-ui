@@ -54,7 +54,7 @@ Open the [component guide](https://moeghashim.github.io/bannaa-ui/?components) t
 - Give `ChartLine` or `ChartBar` ordered data as `{ label, current, previous? }[]`. Pass a descriptive `title` for the plot and table. Time starts on the left. Use `timeDirection="rtl"` to put the first item on the right. Legends, tooltips and tables stay RTL.
 - In this repo, run `npm ci`, `npx playwright install chromium`, `npm run lint`, `npm test`, `npm run build`, `npm run e2e` and `bash tests/install.sh`. Set `BASE_PATH` to change the site path from `/bannaa-ui/`.
 
-**Verified installs.** On 22 December 2026 we ran the new Vite project command above, added `theme-terminal` and built the app, all from GitHub with no local files. `tests/install.sh` installs every registry item from a checkout into a clean project and builds it.
+**Verified installs.** On 22 December 2026 we ran the new Vite project command above, added `theme-terminal` and built the app, all from GitHub with no local files. `tests/install.sh` and `tests/install-next.sh` install every registry item from a checkout into clean Vite and Next.js projects and build them.
 
 ## Data table
 
@@ -173,7 +173,7 @@ The `date-picker` item includes `hijri`. Use `<DatePicker onValueChange={save} /
 
 The picker follows Bannaa settings. Override `calendar`, `digits`, `locale`, `labels` or `showCalendarToggle`. Set ISO `min`, `max` and `today`, or pass a `disabled(date)` predicate. Weeks start on Sunday (`weekStartsOn={0}`) and `weekend` defaults to Friday and Saturday ([5, 6]). Use Page Up and Page Down for months, with Shift for years.
 
-The standalone `hijri` item covers AH 1356–1500 (1937-03-14 through 2077-11-16). Conversion throws `RangeError` outside this interval. The picker limits navigation to it and `formatDate` displays an em dash (—) for unsupported Hijri dates.
+The standalone `hijri` item covers AH 1356–1500 (1937-03-14 through 2077-11-16). Conversion throws `RangeError` outside this interval. `formatDate` displays an em dash (—) for unsupported Hijri dates. The picker limits its Hijri calendar to this interval, while its Gregorian calendar supports years 0001–9999, including birth dates before 1937. A supplied value that is not a real date or falls outside `min` and `max` shows an error the user can correct.
 
 We use [HijriDate’s published sources](https://hijridate.readthedocs.io/en/stable/benchmarking.html), checked against [R.H. van Gent’s calendar](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_converter.htm). These are the KFUPM comparison table for AH 1356–1411, official comparative calendars for 1412–1450 and KACST data for 1451–1500. Published sources differ before AH 1401 and for Muharram 1401. We follow HijriDate and van Gent, including the recorded 28 days of Shaʿban 1364.
 

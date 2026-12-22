@@ -1,4 +1,4 @@
-import { fromHijri, hijriBounds, toHijri } from "./hijri.ts"
+import { fromHijri, hijriBounds, toHijri } from "./hijri"
 export type Digits = "arab" | "latn"
 export type Calendar = "gregory" | "islamic-umalqura"
 function latin(s: string) {
@@ -132,12 +132,13 @@ export function dateInputValue(
   digits: Digits,
   calendar: Calendar
 ) {
+  if (calendar === "gregory")
+    return date
+      .split("-")
+      .map((field, i) => dateNumber(Number(field), digits, i === 0 ? 4 : 2))
+      .join("-")
   const { year, month, day } = toHijri(date)
-  return (
-    calendar === "gregory" ? date.split("-").map(Number) : [year, month, day]
-  )
-    .map((n) => dateNumber(n, digits, 2))
-    .join("-")
+  return [year, month, day].map((n) => dateNumber(n, digits, 2)).join("-")
 }
 export function parseNumber(text: string) {
   const s = latin(text)

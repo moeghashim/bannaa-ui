@@ -86,17 +86,20 @@ test("rejects invalid typed dates and clamps keyboard navigation at the table li
   page,
 }) => {
   await page.goto("./?components")
-  const input = page.getByLabel("التاريخ (ميلادي)")
-  for (const invalid of ["2024-02-30", "1937-03-13", "2077-11-17"]) {
+  await page.locator(".strip .preferences").click()
+  await page.getByRole("button", { name: "هجري", exact: true }).click()
+  await page.keyboard.press("Escape")
+  const input = page.getByLabel("التاريخ (هجري)")
+  for (const invalid of ["1403-01-30", "1355-12-29", "1501-01-01"]) {
     await input.fill(invalid)
     await input.press("Enter")
     await expect(input).toHaveAttribute("aria-invalid", "true")
   }
-  for (const [date, key] of [
-    ["1937-03-14", "ArrowRight"],
-    ["2077-11-16", "ArrowLeft"],
+  for (const [date, key, typed] of [
+    ["1937-03-14", "ArrowRight", "1356-01-01"],
+    ["2077-11-16", "ArrowLeft", "1500-12-30"],
   ]) {
-    await input.fill(date)
+    await input.fill(typed)
     await input.press("Enter")
     await triggers(page).first().click()
     await expect(day(page, date)).toBeFocused()
@@ -119,4 +122,41 @@ test("published Muharram 1409 date in input, header and accessible day label", a
   )
   await expect(day(page, "1988-08-13")).toHaveAccessibleName(/1 محرم 1409/)
   await expect(page.getByLabel("التاريخ (هجري)")).toHaveValue("1409-01-01")
+})
+
+for (const query of ["date=2026-02-30", "date=1937-03-13&hijri"]) {
+  test("recover invalid controlled value " + query, async ({ page }) => {
+    await page.goto("./tests/hijri.html?" + query)
+    const input = page.getByRole("textbox")
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+    await expect(page.getByRole("alert")).toBeVisible()
+    await triggers(page).click()
+    await page.getByRole("button", { name: "اليوم" }).click()
+    await expect(page.locator("output")).toHaveText("2026-02-15")
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  })
+}
+test("recover a range after its start falls below min", async ({ page }) => {
+  await page.goto("./tests/hijri.html?range")
+  const end = page.getByRole("textbox").last()
+  await end.fill("2026-01-12")
+  await end.press("Enter")
+  await expect(page.locator("output")).toHaveText("2026-01-01,2026-01-10")
+  await end.fill("2026-01-13")
+  await end.press("Enter")
+  await expect(page.locator("output")).toHaveText("2026-01-01,2026-01-10")
+  const start = page.getByRole("textbox").first()
+  await start.fill("2026-01-06")
+  await start.press("Enter")
+  await expect(page.locator("output")).toHaveText("2026-01-06,2026-01-13")
+})
+test("Gregorian birth dates before the table remain editable", async ({
+  page,
+}) => {
+  await page.goto("./tests/hijri.html?date=1937-03-13")
+  const input = page.getByRole("textbox")
+  await expect(input).toHaveValue("1937-03-13")
+  await triggers(page).click()
+  await day(page, "1937-03-12").click()
+  await expect(page.locator("output")).toHaveText("1937-03-12")
 })

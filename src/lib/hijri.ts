@@ -1,4 +1,4 @@
-import { years } from "./hijri-data.ts"
+import { years } from "./hijri-data"
 export type HijriDate = { year: number; month: number; day: number }
 
 export const hijriBounds = { min: "1937-03-14", max: "2077-11-16" } as const

@@ -1,5 +1,12 @@
 "use client"
-import { useState, useRef, useLayoutEffect, type KeyboardEvent } from "react"
+import { addMonths, daysInMonth, isISODate } from "@ui-sdk/react/date"
+import {
+  useId,
+  useState,
+  useRef,
+  useLayoutEffect,
+  type KeyboardEvent,
+} from "react"
 import { Calendar, CalendarDay } from "@ui-sdk/react/calendar"
 import { Popover, PopoverTrigger, PopoverContent } from "@ui-sdk/react/popover"
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
@@ -65,9 +72,7 @@ function localToday() {
 function gregorianGrid(cursor: string, week: number) {
   const first = new Date(cursor.slice(0, 7) + "-01")
   const offset = (first.getUTCDay() - week + 7) % 7
-  const length = new Date(
-    Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)
-  ).getUTCDate()
+  const length = daysInMonth(first.getUTCFullYear(), first.getUTCMonth() + 1)
   return Array.from({ length: Math.ceil((length + offset) / 7) }, (_, row) =>
     Array.from({ length: 7 }, (_, col) => {
       const i = row * 7 + col - offset
@@ -85,20 +90,22 @@ function shift(date: string, amount: number, calendar: System) {
       return amount < 0 ? hijriBounds.min : hijriBounds.max
     }
   }
-  const d = new Date(date)
-  const last = new Date(
-    Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + amount + 1, 0)
-  )
-  last.setUTCDate(Math.min(last.getUTCDate(), d.getUTCDate()))
-  return iso(last)
+  return addMonths(date, amount)
+}
+function inTable(date: string) {
+  return date >= hijriBounds.min && date <= hijriBounds.max
+}
+function monthRows(cursor: string, week: number, system: System) {
+  if (system === "gregory") return gregorianGrid(cursor, week)
+  const { year, month } = toHijri(cursor)
+  return hijriMonthGrid(year, month, week)
 }
 function parse(text: string, system: System) {
   const normalized = fold(text.trim())
   if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return
   try {
     if (system === "gregory") {
-      toHijri(normalized)
-      return normalized
+      return isISODate(normalized) ? normalized : undefined
     }
     const [year, month, day] = normalized.split("-").map(Number)
     return fromHijri({ year, month, day })
@@ -118,16 +125,23 @@ export function DatePicker(props: DatePickerProps) {
   const labels = { ...defaults, ...props.labels }
   const base = props.calendar ?? settings.calendar
   const [override, setOverride] = useState<{ base: System; system: System }>()
-  const system =
-    override?.base === base && props.showCalendarToggle !== false
+  const errorId = useId()
+  const lower = props.min ?? "0001-01-01",
+    upper = props.max ?? "9999-12-31"
+  const overlaps = lower <= hijriBounds.max && upper >= hijriBounds.min
+  const system = !overlaps
+    ? "gregory"
+    : override?.base === base && props.showCalendarToggle !== false
       ? override.system
       : base
   const other = system === "gregory" ? "islamic-umalqura" : "gregory"
-  const min = props.min ?? hijriBounds.min,
-    max = props.max ?? hijriBounds.max
-  toHijri(min)
-  toHijri(max)
+  const min =
+    system !== "gregory" && lower < hijriBounds.min ? hijriBounds.min : lower
+  const max =
+    system !== "gregory" && upper > hijriBounds.max ? hijriBounds.max : upper
   if (
+    !isISODate(min) ||
+    !isISODate(max) ||
     min > max ||
     !Number.isInteger(weekStartsOn) ||
     weekStartsOn < 0 ||
@@ -136,14 +150,17 @@ export function DatePicker(props: DatePickerProps) {
     throw new RangeError("Invalid calendar bounds or weekday")
   const clamp = (date: string) => (date < min ? min : date > max ? max : date)
   const blocked = (date: string) =>
-    date < min || date > max || !!props.disabled?.(date)
+    !isISODate(date) || date < min || date > max || !!props.disabled?.(date)
   const [stored, setStored] = useState(props.defaultValue)
   const value = props.value === undefined ? stored : props.value
   const dates = typeof value === "string" ? [value] : (value ?? [])
   const [anchor, setAnchor] = useState<string>()
   const [anchorIndex, setAnchorIndex] = useState(0)
   const [open, setOpen] = useState(false)
-  const [position, setPosition] = useState(dates[0] ?? today)
+  const initial = clamp(
+    [anchor, ...dates, today].find((d) => isISODate(d)) ?? localToday()
+  )
+  const [position, setPosition] = useState(initial)
   const cursor = clamp(position)
   const [draft, setDraft] = useState<{ index: number; text: string }>()
   const [error, setError] = useState<number>()
@@ -170,8 +187,15 @@ export function DatePicker(props: DatePickerProps) {
     if (blocked(date)) return false
     if (props.mode === "range") {
       const partner =
-        index === undefined ? anchor : (anchor ?? dates[1 - index])
-      if (!partner) {
+        index === undefined
+          ? anchor
+          : anchor
+            ? index === anchorIndex
+              ? undefined
+              : anchor
+            : dates[1 - index]
+      // Keep the edit pending until both endpoints satisfy the current bounds.
+      if (!partner || blocked(partner)) {
         setAnchorIndex(index ?? 0)
         setAnchor(date)
         setPosition(date)
@@ -205,11 +229,7 @@ export function DatePicker(props: DatePickerProps) {
     const date = parse(draft.text, system)
     if (!date || !choose(date, index)) setError(index)
   }
-  const { year, month } = toHijri(cursor)
-  const rows =
-    system === "gregory"
-      ? gregorianGrid(cursor, weekStartsOn)
-      : hijriMonthGrid(year, month, weekStartsOn)
+  const rows = monthRows(cursor, weekStartsOn, system)
   const title = display(cursor, system, { month: "long", year: "numeric" })
   const adjacent = (amount: number) => clamp(shift(cursor, amount, system))
   function page(event: KeyboardEvent) {
@@ -221,6 +241,7 @@ export function DatePicker(props: DatePickerProps) {
     )
   }
   const shown = anchor ? [anchor] : dates
+  const invalid = error !== undefined || shown.some(blocked)
   // The SDK owns focus and key handling. Its multiple mode exposes selected
   // cells while our range can start and end in different Gregorian months.
   const selectedDays = rows
@@ -250,6 +271,12 @@ export function DatePicker(props: DatePickerProps) {
               ? anchor
               : undefined
             : dates[i]
+          const unavailable = inputDate !== undefined && blocked(inputDate)
+          const invalidField = unavailable || error === i
+          const readable =
+            inputDate &&
+            isISODate(inputDate) &&
+            (system === "gregory" || inTable(inputDate))
           return (
             <label key={i} className="grid min-w-0 flex-1 gap-1 text-sm">
               <span>
@@ -259,13 +286,14 @@ export function DatePicker(props: DatePickerProps) {
                 dir="ltr"
                 className="border-muted-foreground text-center focus-visible:outline-2 focus-visible:outline-ring"
                 placeholder={labels.pattern}
-                aria-invalid={error === i}
+                aria-invalid={invalidField}
+                aria-describedby={invalidField ? errorId : undefined}
                 value={
                   draft?.index === i
                     ? draft.text
-                    : inputDate
+                    : readable
                       ? dateInputValue(inputDate, digits, system)
-                      : ""
+                      : (inputDate ?? "")
                 }
                 onChange={(e) => {
                   setDraft({ index: i, text: e.target.value })
@@ -290,7 +318,7 @@ export function DatePicker(props: DatePickerProps) {
           open={open}
           onOpenChange={(next) => {
             setOpen(next)
-            if (next) setPosition(clamp(anchor ?? dates[0] ?? today))
+            if (next) setPosition(initial)
           }}
         >
           <PopoverTrigger
@@ -368,12 +396,7 @@ export function DatePicker(props: DatePickerProps) {
                   {rows.map((row, r) => (
                     <tr key={r}>
                       {row.map((date, i) => {
-                        if (
-                          !date ||
-                          date < hijriBounds.min ||
-                          date > hijriBounds.max
-                        )
-                          return <td key={i} />
+                        if (!date) return <td key={i} />
                         const selected = shown.includes(date)
                         const middle =
                           shown.length === 2 &&
@@ -391,8 +414,7 @@ export function DatePicker(props: DatePickerProps) {
                             aria-selected={selected || middle}
                             aria-label={
                               display(date, system) +
-                              "، " +
-                              display(date, other)
+                              (inTable(date) ? "، " + display(date, other) : "")
                             }
                             className={`h-10 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current aria-disabled:cursor-default aria-disabled:opacity-45 ${date === today ? "underline underline-offset-4" : ""} ${selected ? "bg-primary font-bold text-primary-foreground" : middle ? "bg-accent text-accent-foreground" : weekendDay ? "bg-muted font-bold hover:bg-accent" : "hover:bg-accent"}`}
                           >
@@ -425,7 +447,7 @@ export function DatePicker(props: DatePickerProps) {
               <span className="text-xs">
                 {display(cursor, other, { dateStyle: "long" })}
               </span>
-              {props.showCalendarToggle !== false && (
+              {overlaps && props.showCalendarToggle !== false && (
                 <Button
                   type="button"
                   size="sm"
@@ -440,15 +462,24 @@ export function DatePicker(props: DatePickerProps) {
                 </Button>
               )}
             </div>
-            {error !== undefined && <span role="alert">{labels.invalid}</span>}
+            {invalid && (
+              <span id={errorId} role="alert">
+                {labels.invalid}
+              </span>
+            )}
           </PopoverContent>
         </Popover>
       </div>
       <span className="text-sm text-muted-foreground" aria-live="polite">
-        {shown.map((d) => display(d, other, { dateStyle: "long" })).join(" – ")}
+        {shown
+          .filter((d) => isISODate(d) && inTable(d))
+          .map((d) => display(d, other, { dateStyle: "long" }))
+          .join(" – ")}
       </span>
-      {!open && error !== undefined && (
-        <span role="alert">{labels.invalid}</span>
+      {!open && invalid && (
+        <span id={errorId} role="alert">
+          {labels.invalid}
+        </span>
       )}
     </div>
   )
