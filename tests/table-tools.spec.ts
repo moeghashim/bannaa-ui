@@ -147,3 +147,26 @@ for (const width of [390, 1640])
       await page.close()
     }
   )
+
+test("a translated table translates its calendar", async ({ page }) => {
+  // The fixture replaces every Arabic letter of a label with x.
+  const x = (label: string) => label.replace(/\p{Script=Arabic}/gu, "x")
+  await page.goto("tests/assistant.html?translated=orders")
+  await page.locator(".rec-tool").click()
+  await page.getByRole("menuitem").nth(3).click()
+  const form = page.locator(".rec-filter-form")
+  const field = form.getByPlaceholder(x("سنة-شهر-يوم"))
+  await expect(form.locator("label")).toContainText(x("ميلادي"))
+  await field.fill("0")
+  await field.press("Enter")
+  await form
+    .getByRole("button", { name: x("فتح التقويم"), exact: true })
+    .click()
+  await expect(page.getByRole("alert").last()).toHaveText(
+    x("التاريخ غير صالح أو غير متاح")
+  )
+  for (const label of ["الشهر السابق", "الشهر التالي", "اليوم", "هجري"])
+    await expect(
+      page.getByRole("button", { name: x(label), exact: true }).last()
+    ).toBeVisible()
+})

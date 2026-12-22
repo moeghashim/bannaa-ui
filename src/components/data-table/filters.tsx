@@ -156,7 +156,17 @@ export function FilterEditor<T>({
         <DatePicker
           value={value || null}
           onValueChange={setValue}
-          labels={{ date: column.header }}
+          labels={{
+            date: column.header,
+            open: l.dateOpen,
+            today: l.dateToday,
+            previous: l.datePrevious,
+            next: l.dateNext,
+            gregory: l.dateGregorian,
+            "islamic-umalqura": l.dateHijri,
+            invalid: l.dateInvalid,
+            pattern: l.datePattern,
+          }}
         />
       ) : (
         needsValue &&

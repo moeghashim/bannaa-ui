@@ -69,7 +69,13 @@ export const kindOf = (c: {
 
 export function normalizedNumber(value: string) {
   const n = parseNumber(value)
-  return Number.isFinite(n) ? String(n) : null
+  // String() writes 1e-7 for tiny and huge numbers, which parseNumber rejects.
+  return Number.isFinite(n)
+    ? n.toLocaleString("en-US", {
+        useGrouping: false,
+        maximumSignificantDigits: 17,
+      })
+    : null
 }
 
 export function operatorsFor(t: ColumnType): FilterOperator[] {

@@ -56,12 +56,12 @@ const respond: AssistantProps["respond"] = async function* (history, signal) {
       window.addEventListener("finish", () => resolve(), { once: true, signal })
     )
 }
-const translated = location.search === "?translated"
+const translated = new URLSearchParams(location.search).get("translated")
 createRoot(document.getElementById("root")!).render(
   <BannaaProvider>
-    {translated ? (
+    {translated !== null ? (
       <Dashboard
-        page="assistant"
+        page={translated === "orders" ? "orders" : "assistant"}
         translate={(s) => s.replace(/\p{Script=Arabic}/gu, "x")}
       />
     ) : (
