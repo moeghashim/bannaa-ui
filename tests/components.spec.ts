@@ -190,6 +190,8 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
         ).toContain("import { arabicFilter }")
       })
       test("RTL submenu keys and placement", async ({ page }) => {
+        // Leave room on the left, or the submenu correctly flips to the right.
+        await page.setViewportSize({ width: 1600, height: 900 })
         await open(page)
         for (const id of ["dropdown-menu", "context-menu", "menubar"]) {
           const demo = page.locator(`[data-demo="${id}"]`)
