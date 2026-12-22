@@ -8,10 +8,6 @@ import {
   type ReactNode,
 } from "react"
 import type { Calendar, Digits } from "@/lib/arabic"
-import "./theme-bannaa.css"
-import "./theme-terminal.css"
-import "./theme-diwan.css"
-import "./theme-zellij.css"
 
 export const themes = ["bannaa", "terminal", "diwan", "zellij"] as const
 export type Settings = {

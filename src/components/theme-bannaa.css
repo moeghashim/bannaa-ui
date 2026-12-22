@@ -78,7 +78,7 @@
   --sbat: #f6efe5;
   --warm: #2a2b21;
 }
-[data-theme="bannaa"] {
+[data-theme="bannaa"]:is(:root, [data-theme]) {
   --ff: "DM Sans", "Baloo Bhaijaan 2", sans-serif;
   --fh: "DM Sans", "Baloo Bhaijaan 2", sans-serif;
   --hw: 700;
@@ -94,7 +94,7 @@
     border-color: transparent;
   }
 }
-[data-theme="bannaa"] {
+[data-theme="bannaa"]:is(:root, [data-theme]) {
   --background: var(--bg);
   --foreground: var(--tx);
   --card: var(--sf);

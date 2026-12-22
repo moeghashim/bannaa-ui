@@ -78,7 +78,7 @@
   --hero: #2947d6;
   --herot: #ffffff;
 }
-[data-theme="zellij"] {
+[data-theme="zellij"]:is(:root, [data-theme]) {
   --ff: "Alexandria", sans-serif;
   --fh: "Alexandria", sans-serif;
   --hw: 700;
@@ -141,7 +141,7 @@
     color: var(--sbt);
   }
 }
-[data-theme="zellij"] {
+[data-theme="zellij"]:is(:root, [data-theme]) {
   --background: var(--bg);
   --foreground: var(--tx);
   --card: var(--sf);

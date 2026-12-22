@@ -28,9 +28,12 @@
         {
           "path": "src/components/theme-bannaa.css",
           "type": "registry:file",
-          "target": "@components/theme-bannaa.css"
+          "target": "~/styles/theme-bannaa.css"
         }
-      ]
+      ],
+      "css": {
+        "@import \"../styles/theme-bannaa.css\"": {}
+      }
     },
     {
       "name": "theme-terminal",
@@ -44,9 +47,12 @@
         {
           "path": "src/components/theme-terminal.css",
           "type": "registry:file",
-          "target": "@components/theme-terminal.css"
+          "target": "~/styles/theme-terminal.css"
         }
-      ]
+      ],
+      "css": {
+        "@import \"../styles/theme-terminal.css\"": {}
+      }
     },
     {
       "name": "theme-diwan",
@@ -60,9 +66,12 @@
         {
           "path": "src/components/theme-diwan.css",
           "type": "registry:file",
-          "target": "@components/theme-diwan.css"
+          "target": "~/styles/theme-diwan.css"
         }
-      ]
+      ],
+      "css": {
+        "@import \"../styles/theme-diwan.css\"": {}
+      }
     },
     {
       "name": "theme-zellij",
@@ -75,9 +84,12 @@
         {
           "path": "src/components/theme-zellij.css",
           "type": "registry:file",
-          "target": "@components/theme-zellij.css"
+          "target": "~/styles/theme-zellij.css"
         }
-      ]
+      ],
+      "css": {
+        "@import \"../styles/theme-zellij.css\"": {}
+      }
     },
     {
       "name": "start",

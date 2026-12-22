@@ -1,3 +1,4 @@
+import { SelectInput, SelectList } from "@ui-sdk/react/select"
 import { useState } from "react"
 import { ChartLine } from "@/components/chart-line"
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
@@ -74,13 +75,13 @@ export function Gallery() {
             <SelectTrigger aria-label="المدينة">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent><SelectInput aria-label="بحث في المدن" className="w-full border-b p-2"/><SelectList>
               {cities.map((c) => (
                 <SelectItem value={c} key={c}>
                   {c}
                 </SelectItem>
               ))}
-            </SelectContent>
+            </SelectList></SelectContent>
           </Select>
           <Label htmlFor="note">تعليمات التوصيل</Label>
           <Textarea id="note" />

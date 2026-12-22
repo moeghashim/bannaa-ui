@@ -76,7 +76,7 @@
   --sba: #2f2614;
   --sbat: #ffb224;
 }
-[data-theme="terminal"] {
+[data-theme="terminal"]:is(:root, [data-theme]) {
   --ff: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   --fh: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
   --hw: 600;
@@ -199,7 +199,7 @@
     content: "]";
   }
 }
-[data-theme="terminal"] {
+[data-theme="terminal"]:is(:root, [data-theme]) {
   --background: var(--bg);
   --foreground: var(--tx);
   --card: var(--sf);

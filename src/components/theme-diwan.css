@@ -76,7 +76,7 @@
   --sba: #2a2d35;
   --sbat: #edeef1;
 }
-[data-theme="diwan"] {
+[data-theme="diwan"]:is(:root, [data-theme]) {
   --ff: "Noto Sans Arabic", sans-serif;
   --fh: "Noto Naskh Arabic", "Noto Sans Arabic", serif;
   --hw: 700;
@@ -151,7 +151,7 @@
     background: transparent;
   }
 }
-[data-theme="diwan"] {
+[data-theme="diwan"]:is(:root, [data-theme]) {
   --background: var(--bg);
   --foreground: var(--tx);
   --card: var(--sf);

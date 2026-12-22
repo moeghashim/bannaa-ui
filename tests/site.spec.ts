@@ -3,6 +3,10 @@ import { AxeBuilder } from "@axe-core/playwright"
 
 async function audit(page: Page) {
   await page.evaluate(() => document.fonts.ready)
+  expect(await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement)
+    return style.getPropertyValue("--background").trim() === style.getPropertyValue("--bg").trim() && !!style.getPropertyValue("--bg")
+  })).toBe(true)
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(page.viewportSize()!.width)
@@ -47,6 +51,10 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
       await page.keyboard.press("ArrowDown")
       await page.keyboard.press("Enter")
       await expect(select).toContainText("مكة")
+      await select.press("Enter")
+      await page.getByLabel("بحث في المدن").fill("ابها")
+      await expect(page.getByRole("option")).toHaveText("أبها")
+      await page.keyboard.press("Escape")
       const button = page.getByRole("button", { name: "مراجعة" })
       await button.press("Enter")
       await expect(page.getByRole("dialog")).toBeVisible()
