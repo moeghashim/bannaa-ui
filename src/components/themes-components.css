@@ -1,0 +1,58 @@
+/* Physical sheet edges stay fixed when the CLI mirrors translation utilities. */
+[data-theme]:dir(rtl)
+  [data-slot="dialog-content"][data-side="right"]:is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+[data-theme]:dir(rtl)
+  [data-slot="sidebar"][data-mobile][data-side="right"]:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  translate: 2.5rem 0;
+}
+[data-theme]:dir(rtl)
+  [data-slot="dialog-content"][data-side="left"]:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  translate: -2.5rem 0;
+}
+[data-theme] [data-slot="command-input-wrapper"] [data-slot="input-group"] {
+  border-color: var(--input);
+  background: var(--background);
+}
+[data-theme] [data-slot="slider-thumb"]:focus-within,
+[data-theme] [data-slot="input-group"]:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+[data-theme]
+  :is(
+    [data-slot="badge"],
+    [data-slot="label"],
+    [data-slot="card-title"],
+    [data-slot="item-title"]
+  ) {
+  line-height: 1.65;
+}
+[data-theme]
+  [data-slot="sidebar"][data-state="collapsed"][data-collapsible="offcanvas"]
+  [data-slot="sidebar-container"] {
+  visibility: hidden;
+  transition:
+    visibility 0s 0.2s,
+    inset-inline-start 0.2s linear,
+    inset-inline-end 0.2s linear;
+}
+[data-theme] [data-slot="badge"] {
+  height: auto;
+  min-block-size: 1.5rem;
+}
+[data-theme] [data-slot="input-group-addon"] {
+  color: var(--foreground);
+}
+[data-theme] [data-slot="otp-input-slot"][data-active="true"] {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
