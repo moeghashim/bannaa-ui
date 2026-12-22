@@ -150,7 +150,8 @@ export function Assistant({
         autoScroll={history.length > 0}
         scrollEdgeThreshold={4}
       >
-        <MessageScroller>
+        {/* The scroller clips focus rings, so it is wider than its messages. */}
+        <MessageScroller className="-mx-2 w-auto">
           <MessageScrollerViewport aria-label={t.title}>
             <MessageScrollerContent
               role="log"
@@ -185,7 +186,11 @@ export function Assistant({
                   labels={labels}
                 >
                   {"spec" in turn && (
-                    <div className="mt-3" inert={turn === pending}>
+                    <div
+                      // A chart or table brings its own card. Drop the outer one.
+                      className="mt-5 [&_[data-slot=card]:has([data-slot=card])]:contents [&_[data-slot=card]:has([data-slot=card])>[data-slot=card-content]]:p-0"
+                      inert={turn === pending}
+                    >
                       <GeneratedScreen
                         spec={turn.spec}
                         labels={labels}
