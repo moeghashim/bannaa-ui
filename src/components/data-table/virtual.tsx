@@ -77,6 +77,7 @@ export function useRowVirtualizer({
     let latest = { count, keep: keepIndex }
     // Read once: estimate() is called for every row.
     const rowHeight = prefersTouch() ? 44 : ROW_HEIGHT
+    let viewport: HTMLElement | null = null
     const virtual = createVirtualizer({
       count: () => latest.count,
       // Fixed rows: 32px (44px on touch), grid line included; no measuring needed.
@@ -86,6 +87,37 @@ export function useRowVirtualizer({
     })
     return {
       virtual,
+      connect(el: HTMLElement | null) {
+        viewport = el
+        if (!el) return
+        const disconnect = virtual.connect(el)
+        return () => {
+          viewport = null
+          disconnect()
+        }
+      },
+      visible: {
+        subscribe(listener: () => void) {
+          const el = viewport
+          el?.addEventListener("scroll", listener)
+          const off = virtual.subscribe(listener)
+          return () => {
+            el?.removeEventListener("scroll", listener)
+            off()
+          }
+        },
+        entry(active: number) {
+          if (!viewport) return 0
+          const first = Math.ceil(viewport.scrollTop / rowHeight)
+          const end =
+            Math.floor(
+              (viewport.scrollTop + viewport.clientHeight) / rowHeight
+            ) - 1
+          return active >= first && active < end
+            ? active
+            : Math.min(first, latest.count - 1)
+        },
+      },
       update: (next: { count: number; keep: number | null }) => {
         const counted = next.count !== latest.count
         latest = next
@@ -98,36 +130,43 @@ export function useRowVirtualizer({
     inst.update({ count, keep: keepIndex })
   }, [inst, count, keepIndex])
 
-  return {
-    virtual: inst.virtual,
-    connect: (el: HTMLElement | null) =>
-      el ? inst.virtual.connect(el) : undefined,
-  }
+  return inst
 }
 
 /** Renders only the visible rows, with spacer rows above and below. */
 const VirtualRow = memo(function VirtualRow({
   render,
+  entry,
   index,
 }: {
-  render: (index: number) => ReactNode
+  entry: boolean
+  render: (index: number, entry: boolean) => ReactNode
   index: number
 }) {
-  return render(index)
+  return render(index, entry)
 })
 
 export function VirtualRows({
   virtual,
   count,
   span,
+  visible,
+  activeIndex,
   renderRow,
 }: {
   virtual: Virtualizer
   /** Number of rows, for the first rows before the viewport is measured. */
   count: number
   span: number
-  renderRow: (index: number) => ReactNode
+  visible: ReturnType<typeof useRowVirtualizer>["visible"]
+  activeIndex: number
+  renderRow: (index: number, entry: boolean) => ReactNode
 }) {
+  const entry = useSyncExternalStore(
+    visible.subscribe,
+    () => visible.entry(activeIndex),
+    () => 0
+  )
   const measured = useSyncExternalStore(
     virtual.subscribe,
     virtual.items,
@@ -156,7 +195,12 @@ export function VirtualRows({
         // A focused row can remain mounted outside the scrolling range.
         const gap = i ? item.start - items[i - 1].start - items[i - 1].size : 0
         const row = (
-          <VirtualRow key={item.index} render={renderRow} index={item.index} />
+          <VirtualRow
+            entry={item.index === entry}
+            key={item.index}
+            render={renderRow}
+            index={item.index}
+          />
         )
         return gap > 0
           ? [

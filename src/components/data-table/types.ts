@@ -127,6 +127,7 @@ export type DataTableProps<T> = {
   data: T[]
   getRowId: (row: T) => string
   columns: RecordColumn<T>[]
+  /** Selection is limited to rows matching the current query and filters. */
   selection?: string[]
   defaultSelection?: string[]
   onSelectionChange?: (ids: string[]) => void

@@ -141,7 +141,7 @@ export function TextEditor({
   initial: string
   kind: InputKind
   label: string
-  onDone: (value: string | null, move?: 1 | -1) => void
+  onDone: (value: string | null, move?: 1 | -1 | "blur") => void
 }) {
   const l = useLabels()
   const [v, setV] = useState(initial)
@@ -151,9 +151,10 @@ export function TextEditor({
     const el = ref.current
     if (!el || prefersTouch()) return
     el.focus()
-    el.setSelectionRange(el.value.length, el.value.length)
+    if (el.selectionStart !== null)
+      el.setSelectionRange(el.value.length, el.value.length)
   }, [])
-  const finish = (val: string | null, move?: 1 | -1) => {
+  const finish = (val: string | null, move?: 1 | -1 | "blur") => {
     if (done.current) return
     if (numeric && val?.trim()) {
       const n = parseNumber(val)
@@ -198,7 +199,7 @@ export function TextEditor({
             finish(v, e.shiftKey ? -1 : 1)
           }
         }}
-        onBlur={() => finish(v)}
+        onBlur={() => finish(v, "blur")}
       />
     </form>
   )

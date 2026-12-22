@@ -32,6 +32,9 @@ export function OrdersTable({
   const found = rows.filter((o) =>
     arabicFilter({ label: [o.id, o.name, o.city, status(o)].join(" ") }, query)
   )
+  const visible = found.filter((o) => !filter || o.st === filter)
+  const visibleIds = new Set(visible.map((o) => String(o.id)))
+  const selected = selection.filter((id) => visibleIds.has(id))
   const columns: RecordColumn<Order>[] = [
     {
       id: "id",
@@ -116,20 +119,20 @@ export function OrdersTable({
         aria-label={t("أحدث الطلبات")}
         labels={{ ...translated, ...labels }}
         columns={columns}
-        data={found.filter((o) => !filter || o.st === filter)}
+        data={visible}
         getRowId={(o) => String(o.id)}
         defaultSort={{ columnId: "id", direction: "desc" }}
         selection={selection}
         onSelectionChange={select}
         empty={t("لا توجد طلبات مطابقة")}
       />
-      {selection.length > 0 && (
+      {selected.length > 0 && (
         <div className="pg" aria-live="polite">
-          {t("عدد الطلبات المحددة")} {formatNumber(selection.length, digits)}
+          {t("عدد الطلبات المحددة")} {formatNumber(selected.length, digits)}
           <div>
             <Button
               onClick={() => {
-                complete(selection.map(Number))
+                complete(selected.map(Number))
                 select([])
               }}
             >

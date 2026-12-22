@@ -158,8 +158,8 @@ export function aggregate<T>(
     case "avg":
       return agg((a) => a.reduce((s, x) => s + x, 0) / a.length)
     case "min":
-      return agg((a) => Math.min(...a))
+      return agg((a) => a.reduce((x, y) => Math.min(x, y)))
     case "max":
-      return agg((a) => Math.max(...a))
+      return agg((a) => a.reduce((x, y) => Math.max(x, y)))
   }
 }

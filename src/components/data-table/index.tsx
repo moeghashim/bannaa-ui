@@ -61,6 +61,7 @@ import {
   isValidElement,
   useCallback,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -346,7 +347,11 @@ function DataTableRoot<T>({
 
   const ids = useMemo(() => rows.map(getRowId), [rows, getRowId])
   const rowIndex = useMemo(() => new Map(ids.map((id, i) => [id, i])), [ids])
-  const selSet = new Set(selection)
+  useLayoutEffect(() => {
+    const current = committedSelection.filter((id) => rowIndex.has(id))
+    if (current.length !== committedSelection.length) setSelection(current)
+  }, [committedSelection, rowIndex, setSelection])
+  const selSet = new Set(selection.filter((id) => rowIndex.has(id)))
   const allOn =
     rows.length > 0 &&
     selection.length >= rows.length &&
@@ -397,31 +402,41 @@ function DataTableRoot<T>({
       }
     : null
 
-  const { virtual, connect } = useRowVirtualizer({
+  const { virtual, connect, visible } = useRowVirtualizer({
     count: rows.length,
     keepIndex: aIdx && aIdx.r >= 0 ? aIdx.r : null,
   })
 
+  // Resolve the destination after the parent applies the edit and sorting runs.
+  const pendingFocus = useRef<CellRef | null>(null)
   const focusCell = (r: number, c: number) => {
-    const rr = Math.max(0, Math.min(r, rows.length - 1))
-    const cc = Math.max(0, Math.min(c, columns.length - 1))
-    const rowId = ids[rr]
-    const col = columns[cc]
-    if (!rowId || !col) return
-    setActive({ rowId, columnId: col.id })
-    virtual.scrollToIndex(rr)
-    // Two frames: first the row renders, then the button can take focus.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const cell = rootRef.current?.querySelector<HTMLElement>(
-          `[data-cell="${rr}:${cc}"]`
-        )
-
-        cell?.focus({ preventScroll: true })
-        cell?.scrollIntoView({ inline: "nearest", block: "nearest" })
-      })
-    )
+    const rowId = ids[Math.max(0, Math.min(r, ids.length - 1))]
+    const col = columns[Math.max(0, Math.min(c, columns.length - 1))]
+    if (rowId === undefined || !col) return
+    const target = { rowId, columnId: col.id }
+    pendingFocus.current = target
+    setActive(target)
   }
+  useLayoutEffect(() => {
+    const target = pendingFocus.current
+    if (!target || editing) return
+    const r = rowIndex.get(target.rowId)
+    const c = columns.findIndex((col) => col.id === target.columnId)
+    if (r === undefined || c < 0) {
+      pendingFocus.current = null
+      return
+    }
+    virtual.scrollToIndex(r)
+    const frame = requestAnimationFrame(() => {
+      pendingFocus.current = null
+      const cell = rootRef.current?.querySelector<HTMLElement>(
+        `[data-cell="${r}:${c}"]`
+      )
+      cell?.focus({ preventScroll: true })
+      cell?.scrollIntoView({ inline: "nearest", block: "nearest" })
+    })
+    return () => cancelAnimationFrame(frame)
+  })
 
   const startEdit = (row: T, col: RecordColumn<T>, init?: string) => {
     const rowId = getRowId(row)
@@ -434,6 +449,7 @@ function DataTableRoot<T>({
       return
     }
     const v = col.accessor(row)
+    pendingFocus.current = null
     setEditing({
       rowId,
       columnId: col.id,
@@ -540,16 +556,7 @@ function DataTableRoot<T>({
                     <RowCheck
                       checked={allOn ? true : someOn ? "indeterminate" : false}
                       label={l.selectAll}
-                      onChange={(on) =>
-                        setSelection((s) => {
-                          const n = new Set(s)
-                          for (const id of ids) {
-                            if (on) n.add(id)
-                            else n.delete(id)
-                          }
-                          return [...n]
-                        })
-                      }
+                      onChange={(on) => setSelection(on ? [...ids] : [])}
                     />
                   </span>
                 </th>
@@ -629,7 +636,9 @@ function DataTableRoot<T>({
                 virtual={virtual}
                 count={rows.length}
                 span={span}
-                renderRow={(ri) => {
+                visible={visible}
+                activeIndex={aIdx && aIdx.c >= 0 ? aIdx.r : -1}
+                renderRow={(ri, entry) => {
                   const row = rows[ri]
                   if (row === undefined) return null
                   const rowId = getRowId(row)
@@ -673,10 +682,8 @@ function DataTableRoot<T>({
                           editing?.rowId === rowId &&
                           editing.columnId === col.id
                         const tabbable =
-                          isActive ||
-                          ((!aIdx || aIdx.r < 0 || aIdx.c < 0) &&
-                            ri === 0 &&
-                            ci === 0)
+                          entry &&
+                          (aIdx?.r === ri && aIdx.c >= 0 ? isActive : ci === 0)
                         const v = col.accessor(row)
                         const text = display(col, v)
                         return (
@@ -805,7 +812,8 @@ function DataTableRoot<T>({
                                     setEditing(null)
                                     if (val !== null)
                                       onCellCommit?.(rowId, col.id, val)
-                                    focusCell(ri, ci + (move ?? 0))
+                                    if (move !== "blur")
+                                      focusCell(ri, ci + (move ?? 0))
                                   }}
                                 />
                               ))}

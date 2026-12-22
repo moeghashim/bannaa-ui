@@ -68,7 +68,7 @@ export function useDragSelect({
   useEffect(() => {
     opts.current = { ids, selection, setSelection, preview, viewport }
   })
-  const anchor = useRef<number | null>(null)
+  const anchor = useRef<string | null>(null)
   const cleanup = useRef<(() => void) | null>(null)
   useEffect(() => () => cleanup.current?.(), [])
 
@@ -86,7 +86,7 @@ export function useDragSelect({
   const apply = (from: number, to: number, on: boolean, base: string[]) =>
     opts.current.setSelection(pick(from, to, on, base))
 
-  // The click that follows a drag or a shift-click must not toggle the box back.
+  // The click that follows a drag must not toggle the box back.
   const swallowNextClick = () => {
     const stop = (e: MouseEvent) => {
       e.preventDefault()
@@ -104,15 +104,28 @@ export function useDragSelect({
     if (id === undefined) return
     const base = opts.current.selection()
 
-    if (e.shiftKey && anchor.current !== null) {
+    const from =
+      e.shiftKey && anchor.current !== null ? list.indexOf(anchor.current) : -1
+    anchor.current = id
+    if (from >= 0) {
       e.preventDefault()
-      apply(anchor.current, ri, true, base)
-      anchor.current = ri
-      swallowNextClick()
+      apply(from, ri, true, base)
+      // Suppress the endpoint toggle on release, however long the press.
+      const up = () => {
+        cleanup.current?.()
+        swallowNextClick()
+      }
+      const cancel = () => cleanup.current?.()
+      window.addEventListener("pointerup", up)
+      window.addEventListener("pointercancel", cancel)
+      cleanup.current = () => {
+        window.removeEventListener("pointerup", up)
+        window.removeEventListener("pointercancel", cancel)
+        cleanup.current = null
+      }
       return
     }
 
-    anchor.current = ri
     const on = !base.includes(id)
     let last = ri
     let moved = false

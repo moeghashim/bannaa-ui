@@ -149,3 +149,86 @@ test("sort numbers and format dates with the active calendar", async ({
   await page.getByRole("menuitem", { name: "ترتيب تنازلي" }).click()
   await expect(page.locator('[data-cell="0:2"]')).toHaveAccessibleName(/١٠٬٠٠٠/)
 })
+test.describe("regression", () => {
+  for (const input of [
+    "email",
+    "tel",
+    "url",
+    "numeric",
+    "decimal",
+    "text",
+    "number",
+  ])
+    test("open " + input, async ({ page }) => {
+      await page.goto("tests/data-table.html?input=" + input)
+      const errors: string[] = []
+      page.on("pageerror", (e) => errors.push(e.message))
+      await page
+        .locator(input === "number" ? '[data-cell="0:2"]' : '[data-cell="0:1"]')
+        .click()
+      await expect(page.locator(".rec-editor-input")).toBeFocused()
+      expect(errors).toEqual([])
+    })
+  for (const action of ["حذف", "بحث"])
+    test("orders " + action, async ({ page }) => {
+      await page.goto("tests/data-table.html?orders")
+      await page.getByText("إضافة", { exact: true }).click()
+      await page.locator("thead .rec-check").click()
+      await page.getByText(action, { exact: true }).click()
+      const count = await page.locator(".pg").innerText()
+      await page.getByRole("button", { name: "تحديد كمكتمل" }).click()
+      await expect(page.locator("output")).toHaveText("10")
+      expect(count).toContain("١")
+    })
+  test("removed selection", async ({ page }) => {
+    await page.locator("tbody .rec-check").first().click()
+    await page.getByText("حذف", { exact: true }).click()
+    await page.locator("tbody .rec-check").first().click()
+    await expect(page.locator("#selection")).toHaveText("1")
+  })
+  test("click another editor", async ({ page }) => {
+    await page.locator('[data-cell="0:2"]').click()
+    await page.locator('[data-cell="1:2"]').click()
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+          )
+        )
+    )
+    await expect(page.locator("#commits")).toHaveText("0")
+    await expect(
+      page.locator('[data-ri="1"] input.rec-editor-input')
+    ).toBeFocused()
+  })
+  test("focus after sort", async ({ page }) => {
+    await page.locator('[data-th="amount"] .rec-th-btn').click()
+    await page.getByRole("menuitem", { name: "ترتيب تصاعدي" }).click()
+    await page.locator('[data-cell="0:2"]').click()
+    await page.locator(".rec-editor-input").fill("20000")
+    await page.keyboard.press("Enter")
+    await expect(
+      page.locator('[data-row-id="0"] [data-cell="9999:2"]')
+    ).toBeFocused()
+  })
+  for (const mode of ["none", "active", "filtered"])
+    test("tab after scroll " + mode, async ({ page }) => {
+      if (mode !== "none") await page.locator('[data-cell="0:0"]').focus()
+      if (mode === "filtered")
+        await page.getByText("بحث", { exact: true }).click()
+      await page
+        .locator(".rec-viewport")
+        .evaluate((el) => (el.scrollTop = 16000))
+      await expect(page.locator('[data-ri="501"]')).toBeVisible()
+      const entry = page.locator('[data-cell][tabindex="0"]')
+      await expect(entry).toHaveCount(1)
+      await expect(entry).toBeInViewport()
+    })
+  test("shift endpoint", async ({ page }) => {
+    const checks = page.locator("tbody .rec-check")
+    await checks.first().click()
+    await checks.nth(3).click({ modifiers: ["Shift"], delay: 100 })
+    await expect(page.locator("#selection")).toHaveText("0,1,2,3")
+  })
+})

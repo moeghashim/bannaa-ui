@@ -33,3 +33,11 @@ test("summaries skip blanks and respect numbering system", () => {
   assert.equal(aggregate("filled", column, rows, "arab"), "٢")
   assert.equal(aggregate("empty", column, rows, "arab"), "١")
 })
+for (const kind of ["min", "max"])
+  test(kind + " handles 200k rows", () => {
+    const rows = Array.from({ length: 200000 }, (_, i) => i % 100)
+    assert.equal(
+      aggregate(kind, column, rows, "latn"),
+      kind === "min" ? "0" : "99"
+    )
+  })
