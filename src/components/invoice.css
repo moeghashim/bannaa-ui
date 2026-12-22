@@ -1,0 +1,32 @@
+@page bannaa-invoice {
+  size: A4 portrait;
+  margin: 16mm;
+}
+@media print {
+  .bannaa-invoice {
+    page: bannaa-invoice;
+    display: block;
+    overflow: visible;
+    box-shadow: none;
+    padding: 0;
+  }
+  .bannaa-invoice,
+  .bannaa-invoice * {
+    background: transparent !important;
+    color: CanvasText !important;
+    color-scheme: light;
+    border-color: currentColor;
+  }
+  .bannaa-invoice > * + * {
+    margin-block-start: 8mm;
+  }
+  .bannaa-invoice [data-slot="table-container"] {
+    overflow: visible;
+  }
+  .bannaa-invoice tr {
+    break-inside: avoid;
+  }
+  .bannaa-invoice dl:last-child > div:last-child {
+    border-block: double;
+  }
+}
