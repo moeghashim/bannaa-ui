@@ -19,7 +19,7 @@ import {
 } from "@/components/bannaa"
 import { formatNumber } from "@/lib/arabic"
 
-const copy = {
+export const settingsLabels = {
   profile: "الملف الشخصي",
   name: "الاسم المعروض",
   invalid: "اكتب اسمًا لعرضه في حسابك.",
@@ -47,12 +47,12 @@ const copy = {
   cancel: "إلغاء",
 }
 export type SettingsProps = {
-  labels?: Partial<typeof copy>
+  labels?: Partial<typeof settingsLabels>
   name: string
   language: "ar" | "en"
   notifications: boolean
   onSave: (name: string) => void
-  onLanguageChange: (language: "ar" | "en") => void
+  onLanguageChange?: (language: "ar" | "en") => void
   onNotificationsChange: (enabled: boolean) => void
   onDelete: () => void
 }
@@ -71,7 +71,7 @@ export function Settings({
     prefs = useBannaa(),
     [invalid, setInvalid] = useState(false)
   const t = {
-    ...copy,
+    ...settingsLabels,
     ...labels,
     latn: formatNumber(123),
     arab: formatNumber(123, "arab"),
@@ -167,7 +167,8 @@ export function Settings({
           <h2 className="text-lg">{t.preferences}</h2>
         </CardTitle>
         <div className="divide-y">
-          {choices("language", ["ar", "en"], language, onLanguageChange)}
+          {onLanguageChange &&
+            choices("language", ["ar", "en"], language, onLanguageChange)}
           {choices("digits", ["latn", "arab"], prefs.digits, (digits) =>
             prefs.update({ digits })
           )}

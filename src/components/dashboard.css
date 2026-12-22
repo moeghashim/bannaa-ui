@@ -16,7 +16,7 @@
   .lay {
     display: grid;
     grid-template-columns: 236px minmax(0, 1fr);
-    min-height: 900px;
+    min-height: 100dvh;
   }
   svg.i {
     width: 18px;
@@ -91,14 +91,17 @@
     color: var(--lg);
   }
   .nav {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    font-weight: 500;
     gap: 3px;
   }
-  .nav button {
+  .nav :is(button, a) {
     height: auto;
     justify-content: start;
   }
-  .nav button,
+  .nav :is(button, a),
   .me {
     display: flex;
     align-items: center;
@@ -112,13 +115,22 @@
     cursor: pointer;
     text-align: start;
   }
-  .nav button:hover {
+  .nav :is(button, a):hover {
     background: var(--sbh);
   }
-  .nav button[aria-current] {
+  .nav :is(button, a)[aria-current] {
     background: var(--sba);
     color: var(--sbat);
     font-weight: var(--bw);
+  }
+  .nav > :last-child {
+    margin-block-start: auto;
+  }
+  .nav [aria-current] .ct {
+    background: transparent;
+  }
+  .me bdi {
+    overflow-wrap: anywhere;
   }
   .nav .ct {
     margin-inline-start: auto;
@@ -393,6 +405,9 @@
     padding: 0;
     overflow: hidden;
   }
+  .tb[data-compact] .rec-root {
+    height: auto;
+  }
   .tb .ph {
     padding: 16px 18px 0;
     margin-bottom: 12px;
@@ -576,6 +591,7 @@
     gap: 13px;
   }
   .br li {
+    overflow-wrap: anywhere;
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr) 84px;
     align-items: center;
@@ -642,7 +658,7 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
-    .nav button,
+    .nav :is(button, a),
     .me {
       justify-content: center;
       padding: 10px 0;
@@ -680,13 +696,29 @@
       border-block-end: 1px solid var(--sbb);
     }
     .nav {
-      display: flex;
+      flex-direction: row;
       overflow-x: auto;
       flex: 1;
     }
-    .nav button {
-      width: 42px;
+    .nav :is(button, a) {
+      width: 40px;
       flex: none;
+    }
+    .nav [aria-current] {
+      box-shadow: inset 0 -3px currentColor;
+    }
+    .nav :is(button, a):focus-visible {
+      outline-offset: -3px;
+    }
+    .sb .logo {
+      display: none;
+    }
+    .nav {
+      justify-content: safe space-between;
+      gap: 1px;
+    }
+    .nav > :last-child {
+      margin-block-start: 0;
     }
     .sb .foot {
       display: none;
@@ -780,5 +812,18 @@
   }
   .tb [data-slot="table-container"] {
     overflow: auto;
+  }
+
+  @media print {
+    .lay:has(.bannaa-invoice),
+    .main:has(.bannaa-invoice) {
+      display: block;
+      min-height: 0;
+      padding: 0;
+    }
+    .lay:has(.bannaa-invoice) .sb,
+    .main:has(.bannaa-invoice) > :not(.bannaa-invoice) {
+      display: none;
+    }
   }
 }

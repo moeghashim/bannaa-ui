@@ -178,7 +178,10 @@
         "moeghashim/bannaa-ui/chart-line",
         "moeghashim/bannaa-ui/orders-table",
         "input",
-        "dialog"
+        "dialog",
+        "moeghashim/bannaa-ui/chart-bar",
+        "moeghashim/bannaa-ui/invoice",
+        "moeghashim/bannaa-ui/settings"
       ],
       "files": [
         {
@@ -190,6 +193,31 @@
           "path": "src/components/dashboard.css",
           "type": "registry:file",
           "target": "@components/dashboard.css"
+        },
+        {
+          "path": "src/components/dashboard-store.ts",
+          "type": "registry:file",
+          "target": "@components/dashboard-store.ts"
+        },
+        {
+          "path": "src/components/dashboard-pages.tsx",
+          "type": "registry:file",
+          "target": "@components/dashboard-pages.tsx"
+        },
+        {
+          "path": "src/components/dashboard-reports.tsx",
+          "type": "registry:file",
+          "target": "@components/dashboard-reports.tsx"
+        },
+        {
+          "path": "src/components/dashboard-nav.ts",
+          "type": "registry:file",
+          "target": "@components/dashboard-nav.ts"
+        },
+        {
+          "path": "src/components/dashboard-overview.tsx",
+          "type": "registry:file",
+          "target": "@components/dashboard-overview.tsx"
         }
       ]
     },

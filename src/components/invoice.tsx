@@ -19,7 +19,7 @@ import {
 } from "@/lib/arabic"
 import "./invoice.css"
 
-const copy = {
+export const invoiceLabels = {
   title: "فاتورة",
   print: "طباعة",
   from: "صادرة عن",
@@ -46,7 +46,7 @@ export type InvoiceProps = {
   }[]
   vatBasisPoints: number
   digits?: Digits
-  labels?: Partial<typeof copy>
+  labels?: Partial<typeof invoiceLabels>
   onPrint?: () => void
 }
 export function Invoice({
@@ -62,7 +62,7 @@ export function Invoice({
 }: InvoiceProps) {
   const { digits: preferred } = useBannaa(),
     digits = override ?? preferred,
-    t = { ...copy, ...labels }
+    t = { ...invoiceLabels, ...labels }
   const subtotal = items.reduce(
     (sum, item) => sum + item.unitHalalas * item.quantity,
     0
