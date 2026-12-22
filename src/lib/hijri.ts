@@ -1,27 +1,18 @@
+import { years } from "./hijri-data.ts"
 export type HijriDate = { year: number; month: number; day: number }
 
-// Beyond ICU's Umm al-Qura table, Intl silently uses arithmetic dates.
-export const hijriBounds = { min: "1882-11-12", max: "2174-11-25" } as const
+export const hijriBounds = { min: "1937-03-14", max: "2077-11-16" } as const
 const dayMs = 86400000
-const formatter = new Intl.DateTimeFormat("en-US", {
-  calendar: "islamic-umalqura",
-  timeZone: "UTC",
-  numberingSystem: "latn",
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-})
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-
-function read(ms: number): HijriDate {
-  if (formatter.resolvedOptions().calendar !== "islamic-umalqura")
-    throw new RangeError("Umm al-Qura unavailable")
-  const parts = formatter.formatToParts(ms)
-  const field = (name: string) =>
-    Number(parts.find((p) => p.type === name)?.value)
-  return { year: field("year"), month: field("month"), day: field("day") }
+const starts = [Date.parse(hijriBounds.min)]
+for (const year of years) {
+  for (let i = 0; i < 12; i++) {
+    const length = 28 + ((year >>> (2 * i)) & 3)
+    starts.push(starts[starts.length - 1] + length * dayMs)
+  }
 }
-export function toHijri(date: string) {
+
+export function toHijri(date: string): HijriDate {
   const ms = Date.parse(date)
   if (
     !Number.isFinite(ms) ||
@@ -30,54 +21,44 @@ export function toHijri(date: string) {
     iso(ms) !== date
   )
     throw new RangeError("Invalid or unsupported ISO date")
-  return read(ms)
+  let lo = 0,
+    hi = starts.length - 1
+  while (lo + 1 < hi) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (starts[mid] <= ms) lo = mid
+    else hi = mid
+  }
+  return {
+    year: 1356 + Math.floor(lo / 12),
+    month: (lo % 12) + 1,
+    day: 1 + (ms - starts[lo]) / dayMs,
+  }
 }
 function index(year: number, month: number) {
   if (
     !Number.isInteger(year) ||
-    year < 1300 ||
-    year > 1600 ||
+    year < 1356 ||
+    year > 1500 ||
     !Number.isInteger(month) ||
     month < 1 ||
     month > 12
   )
     throw new RangeError("Invalid or unsupported Hijri month")
-  return (year - 1300) * 12 + month - 1
-}
-const starts = new Map<number, number>()
-function start(i: number) {
-  if (i === 301 * 12) return Date.parse(hijriBounds.max) + dayMs
-  const cached = starts.get(i)
-  if (cached !== undefined) return cached
-  // Binary search once per month. A cached boundary costs one lookup thereafter.
-  let lo = Date.parse(hijriBounds.min) / dayMs,
-    hi = Date.parse(hijriBounds.max) / dayMs
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2)
-    const { year, month } = read(mid * dayMs)
-    if (index(year, month) < i) lo = mid + 1
-    else hi = mid
-  }
-  const ms = lo * dayMs
-  const { year, month, day } = read(ms)
-  if (index(year, month) !== i || day !== 1)
-    throw new RangeError("Unsupported Umm al-Qura data")
-  starts.set(i, ms)
-  return ms
+  return (year - 1356) * 12 + month - 1
 }
 export function hijriMonthLength(year: number, month: number) {
   const i = index(year, month)
-  return (start(i + 1) - start(i)) / dayMs
+  return (starts[i + 1] - starts[i]) / dayMs
 }
 export function fromHijri({ year, month, day }: HijriDate) {
   if (!Number.isInteger(day) || day < 1 || day > hijriMonthLength(year, month))
     throw new RangeError("Invalid Hijri day")
-  return iso(start(index(year, month)) + (day - 1) * dayMs)
+  return iso(starts[index(year, month)] + (day - 1) * dayMs)
 }
 export function addHijriMonths(date: HijriDate, count: number): HijriDate {
   fromHijri(date)
   const i = index(date.year, date.month) + count
-  const year = 1300 + Math.floor(i / 12),
+  const year = 1356 + Math.floor(i / 12),
     month = (i % 12) + 1
   return { year, month, day: Math.min(date.day, hijriMonthLength(year, month)) }
 }
@@ -88,7 +69,7 @@ export function addHijriYears(date: HijriDate, count: number) {
 export function hijriMonthGrid(year: number, month: number, weekStartsOn = 0) {
   if (!Number.isInteger(weekStartsOn) || weekStartsOn < 0 || weekStartsOn > 6)
     throw new RangeError("Invalid weekday")
-  const first = start(index(year, month))
+  const first = starts[index(year, month)]
   const offset = (new Date(first).getUTCDay() - weekStartsOn + 7) % 7
   const length = hijriMonthLength(year, month)
   return Array.from({ length: Math.ceil((offset + length) / 7) }, (_, week) =>

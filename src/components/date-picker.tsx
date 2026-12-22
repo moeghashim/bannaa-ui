@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   fold,
+  dateInputValue,
   formatDate,
   formatNumber,
   type Calendar as System,
@@ -163,24 +164,7 @@ export function DatePicker(props: DatePickerProps) {
     calendar: System,
     options: Intl.DateTimeFormatOptions = { dateStyle: "full" }
   ) {
-    return locale === "ar-SA"
-      ? formatDate(date, digits, calendar, options)
-      : new Intl.DateTimeFormat(locale, {
-          ...options,
-          calendar,
-          timeZone: "UTC",
-          numberingSystem: digits,
-        }).format(new Date(date))
-  }
-  function numeric(date: string) {
-    const { year, month, day } = toHijri(date)
-    return (
-      system === "gregory" ? date.split("-").map(Number) : [year, month, day]
-    )
-      .map((n) =>
-        formatNumber(n, digits, { minimumIntegerDigits: 2, useGrouping: false })
-      )
-      .join("-")
+    return formatDate(date, digits, calendar, options, locale)
   }
   function choose(date: string, index?: number) {
     if (blocked(date)) return false
@@ -280,7 +264,7 @@ export function DatePicker(props: DatePickerProps) {
                   draft?.index === i
                     ? draft.text
                     : inputDate
-                      ? numeric(inputDate)
+                      ? dateInputValue(inputDate, digits, system)
                       : ""
                 }
                 onChange={(e) => {

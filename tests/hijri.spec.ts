@@ -81,14 +81,14 @@ test("rejects invalid typed dates and clamps keyboard navigation at the table li
 }) => {
   await page.goto("./?gallery")
   const input = page.getByLabel("التاريخ (ميلادي)")
-  for (const invalid of ["2024-02-30", "1882-11-11", "2174-11-26"]) {
+  for (const invalid of ["2024-02-30", "1937-03-13", "2077-11-17"]) {
     await input.fill(invalid)
     await input.press("Enter")
     await expect(input).toHaveAttribute("aria-invalid", "true")
   }
   for (const [date, key] of [
-    ["1882-11-12", "ArrowRight"],
-    ["2174-11-25", "ArrowLeft"],
+    ["1937-03-14", "ArrowRight"],
+    ["2077-11-16", "ArrowLeft"],
   ]) {
     await input.fill(date)
     await input.press("Enter")
@@ -98,4 +98,17 @@ test("rejects invalid typed dates and clamps keyboard navigation at the table li
     await expect(day(page, date)).toBeFocused()
     await page.keyboard.press("Escape")
   }
+})
+test("published Muharram 1409 date in input, header and accessible day label", async ({
+  page,
+}) => {
+  await page.goto("./?gallery")
+  const input = page.getByLabel("التاريخ (ميلادي)")
+  await input.fill("1988-08-13")
+  await input.press("Enter")
+  await triggers(page).first().click()
+  await page.getByRole("dialog").getByRole("button", { name: "هجري" }).click()
+  await expect(page.getByRole("grid")).toHaveAccessibleName(/محرم 1409/)
+  await expect(day(page, "1988-08-13")).toHaveAccessibleName(/1 محرم 1409/)
+  await expect(page.getByLabel("التاريخ (هجري)")).toHaveValue("1409-01-01")
 })

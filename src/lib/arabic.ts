@@ -1,3 +1,4 @@
+import { fromHijri, hijriBounds, toHijri } from "./hijri.ts"
 export type Digits = "arab" | "latn"
 export type Calendar = "gregory" | "islamic-umalqura"
 function latin(s: string) {
@@ -59,18 +60,84 @@ export function formatCurrency(
 ) {
   return formatNumber(value, digits, { style: "currency", currency })
 }
+
+// Sample a single-digit day in a year where the published and Intl month
+// starts agree. Only names, field widths and punctuation come from Intl.
+const samples = Array.from({ length: 12 }, (_, i) =>
+  Date.parse(fromHijri({ year: 1445, month: i + 1, day: 5 }))
+)
+const dateNumbers = new Map<string, Intl.NumberFormat>()
+function dateNumber(n: number, digits: Digits, width: number) {
+  const key = digits + width
+  let formatter = dateNumbers.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("ar", {
+      numberingSystem: digits,
+      minimumIntegerDigits: width,
+      useGrouping: false,
+    })
+    dateNumbers.set(key, formatter)
+  }
+  return formatter.format(n)
+}
+const formatters = new Map<string, Intl.DateTimeFormat>()
 export function formatDate(
   value: string | number | Date,
   digits: Digits = "latn",
   calendar: Calendar = "gregory",
-  options: Intl.DateTimeFormatOptions = { dateStyle: "long" }
+  options: Intl.DateTimeFormatOptions = { dateStyle: "long" },
+  locale = "ar-SA"
 ) {
-  return new Intl.DateTimeFormat("ar-SA", {
-    ...options,
-    numberingSystem: digits,
-    calendar,
-    timeZone: "UTC",
-  }).format(typeof value === "string" ? Date.parse(value) : value)
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return "—"
+  const key = JSON.stringify([locale, digits, calendar, options])
+  let formatter = formatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      ...options,
+      numberingSystem: digits,
+      calendar,
+      timeZone: "UTC",
+    })
+    if (formatters.size >= 64) formatters.clear()
+    formatters.set(key, formatter)
+  }
+  if (calendar === "gregory") return formatter.format(date)
+  if (formatter.resolvedOptions().calendar !== calendar) return "—"
+  const iso = date.toISOString().slice(0, 10)
+  if (iso < hijriBounds.min || iso > hijriBounds.max) return "—"
+  const { year, month, day } = toHijri(iso)
+  const sample = formatter.formatToParts(samples[month - 1])
+  return formatter
+    .formatToParts(date)
+    .map((part) => {
+      if (part.type !== "year" && part.type !== "month" && part.type !== "day")
+        return part.value
+      const pattern = sample.find((p) => p.type === part.type)!.value
+      if (part.type === "year")
+        return dateNumber(
+          pattern.length === 2 ? year % 100 : year,
+          digits,
+          pattern.length
+        )
+      if (part.type === "day") return dateNumber(day, digits, pattern.length)
+      if (/^\p{Nd}+$/u.test(pattern))
+        return dateNumber(month, digits, pattern.length)
+      return pattern
+    })
+    .join("")
+}
+export function dateInputValue(
+  date: string,
+  digits: Digits,
+  calendar: Calendar
+) {
+  const { year, month, day } = toHijri(date)
+  return (
+    calendar === "gregory" ? date.split("-").map(Number) : [year, month, day]
+  )
+    .map((n) => dateNumber(n, digits, 2))
+    .join("-")
 }
 export function parseNumber(text: string) {
   const s = latin(text)
