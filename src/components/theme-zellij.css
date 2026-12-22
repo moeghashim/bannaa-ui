@@ -1,0 +1,202 @@
+@import "@fontsource/alexandria/400.css";
+@import "@fontsource/alexandria/700.css";
+[data-theme="zellij"]:not(.dark) {
+  color-scheme: light;
+  --bg: #edf2fc;
+  --sf: #ffffff;
+  --pop: #ffffff;
+  --tx: #0d1845;
+  --mu: #4d5880;
+  --bd: #dde5f6;
+  --bi: #a9b8de;
+  --gr: #e3e9f6;
+  --th: #f5f8fe;
+  --hv: #f1f5fd;
+  --sel: #e2eafd;
+  --tr: #e0e8f8;
+  --pr: #1739c6;
+  --on: #ffffff;
+  --fo: #1739c6;
+  --ac: #1739c6;
+  --act: #ffffff;
+  --lg: #ffc83d;
+  --c1: #1739c6;
+  --c2: #a3aecb;
+  --ok: #c9f0ea;
+  --okt: #07534d;
+  --inb: #dce5ff;
+  --int: #1a35a5;
+  --wa: #ffe7ad;
+  --wat: #5e3d00;
+  --er: #ffd9d2;
+  --ert: #97220f;
+  --sb: #1739c6;
+  --sbt: #ffffff;
+  --sbb: #1739c6;
+  --sbh: #2a4bd6;
+  --sba: #ffc83d;
+  --sbat: #0d1845;
+  --hero: #ffc83d;
+  --herot: #0d1845;
+}
+[data-theme="zellij"].dark {
+  color-scheme: dark;
+  --bg: #0b1238;
+  --sf: #131c4e;
+  --pop: #1a2560;
+  --tx: #eef3ff;
+  --mu: #aab6e0;
+  --bd: #28347a;
+  --bi: #4a58a3;
+  --gr: #26316f;
+  --th: #18225a;
+  --hv: #1a2560;
+  --sel: #24327e;
+  --tr: #090f30;
+  --pr: #ffc83d;
+  --on: #0b1238;
+  --fo: #ffc83d;
+  --ac: #ffc83d;
+  --act: #0b1238;
+  --lg: #ffc83d;
+  --c1: #ffc83d;
+  --c2: #5d6aae;
+  --ok: #0f4f56;
+  --okt: #b4f2ea;
+  --inb: #263a94;
+  --int: #cfdbff;
+  --wa: #59430f;
+  --wat: #ffe09a;
+  --er: #5e2230;
+  --ert: #ffc0b5;
+  --sb: #1a2e9c;
+  --sbt: #ffffff;
+  --sbb: #1a2e9c;
+  --sbh: #2a40b8;
+  --sba: #ffc83d;
+  --sbat: #0b1238;
+  --hero: #2947d6;
+  --herot: #ffffff;
+}
+[data-theme="zellij"] {
+  --ff: "Alexandria", sans-serif;
+  --fh: "Alexandria", sans-serif;
+  --hw: 700;
+  --bw: 600;
+  --r: 20px;
+  --rs: 14px;
+  --rc: 999px;
+  --sh: 0 12px 34px rgb(13 24 69/0.2);
+}
+@scope ([data-theme=zellij]) to ([data-theme]) {
+  :scope [data-slot="dashboard"] .pn {
+    border-color: transparent;
+  }
+  :scope [data-slot="dashboard"] .kp {
+    background: transparent;
+    gap: 14px;
+  }
+  :scope [data-slot="dashboard"] .kp > div {
+    background: var(--sf);
+    border: 0 !important;
+    border-radius: 20px;
+  }
+  :scope [data-slot="dashboard"] .kp > div:first-child {
+    background: var(--hero);
+    color: var(--herot);
+  }
+  :scope
+    [data-slot="dashboard"]
+    .kp
+    > div:first-child
+    :is(dt, small, .dl, .dl b) {
+    color: inherit;
+  }
+  :scope [data-slot="dashboard"] .b,
+  :scope [data-slot="dashboard"] .in,
+  :scope [data-slot="dashboard"] .seg,
+  :scope [data-slot="dashboard"] .seg button,
+  :scope [data-slot="dashboard"] .nav button {
+    border-radius: 999px;
+  }
+  [data-slot="sidebar"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    pointer-events: none;
+    height: 230px;
+    opacity: 0.2;
+    background: var(--tile) 0 0/58px 58px;
+    mask-image: linear-gradient(transparent, #000);
+    --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M15 15h28v28H15zM29 9.200 48.800 29 29 48.800 9.200 29z'/%3E%3Cpath d='M29 0v9.200M29 48.800V58M0 29h9.200M48.800 29H58'/%3E%3C/svg%3E");
+  }
+  :scope [data-slot="dashboard"] .sb .av {
+    background: #ffc83d;
+    color: #0d1845;
+  }
+  [data-slot="sidebar"] {
+    position: relative;
+    background: var(--sb);
+    color: var(--sbt);
+  }
+}
+[data-theme="zellij"] {
+  --background: var(--bg);
+  --foreground: var(--tx);
+  --card: var(--sf);
+  --card-foreground: var(--tx);
+  --popover: var(--pop);
+  --popover-foreground: var(--tx);
+  --primary: var(--pr);
+  --primary-foreground: var(--on);
+  --secondary: var(--tr);
+  --secondary-foreground: var(--tx);
+  --muted: var(--th);
+  --muted-foreground: var(--mu);
+  --accent: var(--ac);
+  --accent-foreground: var(--act);
+  --destructive: var(--ert);
+  --border: var(--bd);
+  --input: var(--mu);
+  --ring: var(--fo);
+  --chart-1: var(--c1);
+  --chart-2: var(--c2);
+  --chart-3: var(--okt);
+  --chart-4: var(--wat);
+  --chart-5: var(--ert);
+  --sidebar: var(--sb);
+  --sidebar-foreground: var(--sbt);
+  --sidebar-primary: var(--sba);
+  --sidebar-primary-foreground: var(--sbat);
+  --sidebar-accent: var(--sbh);
+  --sidebar-accent-foreground: var(--sbt);
+  --sidebar-border: var(--sbb);
+  --sidebar-ring: var(--sbt);
+  --radius: var(--rs);
+  --font-sans: var(--ff);
+  --font-heading: var(--fh);
+  font-family: var(--ff);
+  background: var(--bg);
+  color: var(--tx);
+}
+@scope ([data-theme=zellij]) to ([data-theme]) {
+  body {
+    font-family: var(--ff);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-slot="sidebar"] :focus-visible {
+    outline-color: var(--sidebar-ring);
+  }
+  [role="tab"] {
+    color: var(--tx);
+  }
+  [data-slot="card-title"],
+  h1,
+  h2 {
+    font-family: var(--fh);
+  }
+}
