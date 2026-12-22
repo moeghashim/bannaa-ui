@@ -205,6 +205,7 @@ export function Overview({
           </Button>
         </div>
         <Records
+          filterBar={false}
           t={t}
           title={t("أحدث الطلبات")}
           data={orders.slice(0, 4)}

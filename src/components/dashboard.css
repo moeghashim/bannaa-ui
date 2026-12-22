@@ -426,6 +426,18 @@
     padding: 0;
     overflow: hidden;
   }
+  .tb .rec-cell button:not(.rec-title-chip),
+  .tb .rec-cell .bdg {
+    min-height: 0;
+    height: 24px;
+    padding-block: 0;
+    line-height: 1.4;
+  }
+  @media (pointer: coarse) {
+    .tb .rec-cell button:not(.rec-title-chip) {
+      height: 36px;
+    }
+  }
   .tb[data-compact] .rec-root {
     height: auto;
   }

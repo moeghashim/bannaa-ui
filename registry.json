@@ -222,7 +222,10 @@
         "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react"
       ],
-      "registryDependencies": ["moeghashim/bannaa-ui/start"],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "moeghashim/bannaa-ui/date-picker"
+      ],
       "files": [
         {
           "path": "src/components/data-table/cells.tsx",

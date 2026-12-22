@@ -23,7 +23,7 @@ SOFTWARE.
 */
 "use client"
 import { useBannaa } from "@/components/bannaa"
-import { fold, formatDate, formatNumber } from "@/lib/arabic"
+import { plural, fold, formatDate, formatNumber } from "@/lib/arabic"
 import { TableLocale, arabicLabels, useLabels } from "./labels"
 
 /*
@@ -78,7 +78,7 @@ import { OptionPicker } from "./option-picker"
 export type { TableLabels } from "./labels"
 import "./record-table.css"
 import { useDragSelect } from "./drag-select"
-import { FilterBar, FilterEditor } from "./filters"
+import { ColumnMenu, FilterBar, FilterEditor } from "./filters"
 import { AggregateRow } from "./footer"
 import { HeaderCell, HiddenColumnsMenu, type HeaderAction } from "./header"
 import {
@@ -138,6 +138,9 @@ function DataTableRoot<T>({
   sort: sortProp,
   defaultSort = null,
   onSortChange,
+  filterBar = true,
+  onBulkEdit,
+  bulkActions,
   filters: filtersProp,
   defaultFilters = [],
   onFiltersChange,
@@ -172,7 +175,13 @@ function DataTableRoot<T>({
       ((typeof v === "number" && Number.isFinite(v)) ||
         (typeof v === "string" && Number.isFinite(Date.parse(v))))
     )
-      return formatDate(v, digits, calendar)
+      return formatDate(
+        typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)
+          ? v.slice(0, 10)
+          : v,
+        digits,
+        calendar
+      )
     if (typeof v === "number") return col.format?.(v) ?? number(v)
     return col.options?.find((o) => o.value === v)?.label ?? String(v)
   }
@@ -214,7 +223,11 @@ function DataTableRoot<T>({
   const [editing, setEditing] = useState<Editing | null>(null)
   const [aggs, setAggs] = useState<Record<string, Aggregate>>({})
   const [filterPop] = useState(() =>
-    createPopoverController<{ columnId: string; filterId?: string }>()
+    createPopoverController<{
+      columnId: string
+      filterId?: string
+      bulk?: boolean
+    }>()
   )
   const rootRef = useRef<HTMLDivElement>(null)
   const instructionsId = useId()
@@ -263,11 +276,12 @@ function DataTableRoot<T>({
   const openFilter = (
     columnId: string,
     anchor: Element | null,
-    filterId?: string
+    filterId?: string,
+    bulk = false
   ) => {
     requestAnimationFrame(() => {
       void filterPop.open({
-        payload: { columnId, filterId },
+        payload: { columnId, filterId, bulk },
         anchor: anchor ?? undefined,
       })
     })
@@ -352,6 +366,41 @@ function DataTableRoot<T>({
     if (current.length !== committedSelection.length) setSelection(current)
   }, [committedSelection, rowIndex, setSelection])
   const selSet = new Set(selection.filter((id) => rowIndex.has(id)))
+  const bulkIds = [...selSet]
+  const hasBulk = !!(bulkActions || onBulkEdit)
+  const selecting = hasBulk && bulkIds.length > 0
+  const count = plural(
+    bulkIds.length,
+    {
+      zero: l.rowsZero,
+      one: l.rowsOne,
+      two: l.rowsTwo,
+      few: l.rowsFew,
+      many: l.rowsMany,
+      other: l.rowsOther,
+    },
+    digits
+  )
+  const editorTitle = useId()
+  const toolsId = useId()
+  function focusTools() {
+    requestAnimationFrame(() =>
+      document
+        .getElementById(toolsId)
+        ?.querySelector<HTMLElement>(
+          ".rec-tools:not([inert]) .rec-tool, .rec-filter-edit, .rec-th-btn"
+        )
+        ?.focus()
+    )
+  }
+  function clearSelection() {
+    setSelection([])
+    focusTools()
+  }
+  function clearFilters() {
+    setFilters([])
+    focusTools()
+  }
   const allOn =
     rows.length > 0 &&
     selection.length >= rows.length &&
@@ -629,6 +678,15 @@ function DataTableRoot<T>({
                 <tr className="rec-emptyrow">
                   <td colSpan={span} className="rec-emptycell">
                     {empty ?? <p className="rec-empty-title">{l.noRows}</p>}
+                    {!!filters.length && (
+                      <button
+                        type="button"
+                        className="rec-tool"
+                        onClick={clearFilters}
+                      >
+                        {l.reset}
+                      </button>
+                    )}
                   </td>
                 </tr>
               )}
@@ -868,28 +926,76 @@ function DataTableRoot<T>({
   )
 
   return (
-    <div ref={rootRef} className={cx("rec-root", className)}>
-      {toolbar}
-      <FilterBar
-        filters={filters}
-        columns={allColumns}
-        onEdit={(f, anchor) => openFilter(f.columnId, anchor, f.id)}
-        onRemove={(id) => setFilters(filters.filter((x) => x.id !== id))}
-        onClear={() => setFilters([])}
-      />
+    <div id={toolsId} ref={rootRef} className={cx("rec-root", className)}>
+      {(filterBar || toolbar || filters.length > 0 || hasBulk) && (
+        <div className="rec-filterbar">
+          {(filterBar || toolbar || hasBulk) && (
+            <div className="rec-tool-slot">
+              <div className="rec-tools" inert={selecting}>
+                {filterBar && (
+                  <ColumnMenu
+                    columns={allColumns.filter((c) => c.filterable !== false)}
+                    onPick={(id, anchor) => {
+                      if (!onColumnFilter?.(id)) openFilter(id, anchor)
+                    }}
+                  />
+                )}
+                {toolbar}
+              </div>
+              {selecting && (
+                <div className="rec-tools rec-bulk">
+                  <span role="status">
+                    <span className="rec-selected-prefix">{l.selected} </span>
+                    {count}
+                  </span>
+                  {onBulkEdit && (
+                    <ColumnMenu
+                      bulk
+                      columns={allColumns.filter((c) => c.bulkEditable)}
+                      onPick={(id, anchor) =>
+                        openFilter(id, anchor, undefined, true)
+                      }
+                    />
+                  )}
+                  {bulkActions?.(bulkIds, clearSelection)}
+                  <button
+                    type="button"
+                    className="rec-filter-clear"
+                    onClick={clearSelection}
+                  >
+                    {l.deselect}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          <FilterBar
+            display={display}
+            filters={filters}
+            columns={allColumns}
+            onEdit={(f, anchor) => openFilter(f.columnId, anchor, f.id)}
+            onRemove={(id) => {
+              setFilters(filters.filter((x) => x.id !== id))
+              focusTools()
+            }}
+            onClear={clearFilters}
+          />
+        </div>
+      )}
       <Popover controller={filterPop}>
-        <PopoverContent<{ columnId: string; filterId?: string }>
+        <PopoverContent<{ columnId: string; filterId?: string; bulk?: boolean }>
+          aria-labelledby={editorTitle}
           className="rec-pop rec-filter-pop"
           align="start"
           sideOffset={4}
-          initialFocus={prefersTouch() ? "none" : "[data-autofocus]"}
+          initialFocus={prefersTouch() ? "none" : "[data-autofocus], input"}
         >
           {(state) => {
             const p = state.payload
             const c = p
               ? allColumns.find((x) => x.id === p.columnId)
               : undefined
-            if (!p || !c) return null
+            if (!p || !c || (p.bulk && !selecting)) return null
             const existing = p.filterId
               ? filters.find((f) => f.id === p.filterId)
               : undefined
@@ -897,8 +1003,21 @@ function DataTableRoot<T>({
               <FilterEditor
                 key={`${p.columnId}-${p.filterId ?? "ny"}`}
                 column={c}
+                titleId={editorTitle}
                 initial={existing}
+                bulk={p.bulk}
+                submitLabel={p.bulk ? l.applyTo + " " + count : undefined}
                 onApply={(op, value) => {
+                  if (p.bulk) {
+                    onBulkEdit?.(
+                      bulkIds,
+                      c.id,
+                      c.type === "boolean" ? op === "isTrue" : value
+                    )
+                    filterPop.close()
+                    clearSelection()
+                    return
+                  }
                   // Filters can be saved and restored, so check the ones in use.
                   let n = 0
                   while (filters.some((f) => f.id === `f-${c.id}-${n}`)) n++

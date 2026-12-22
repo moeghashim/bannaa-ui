@@ -1,14 +1,21 @@
 "use client"
-import { useState } from "react"
-import { DataTable, type RecordColumn } from "./data-table"
+import { type ReactNode, useState } from "react"
+import { DataTable, type DataTableProps, type RecordColumn } from "./data-table"
 import { arabicLabels } from "./data-table/labels"
 import { formatNumber } from "@/lib/arabic"
 import { Button } from "@/components/ui/button"
 import { useBannaa } from "./bannaa"
 import { Invoice, invoiceLabels } from "./invoice"
 import { Settings, settingsLabels } from "./settings"
-import { Orders, day, type Translate } from "./orders-table"
 import {
+  QuickChips,
+  cityOptions,
+  Orders,
+  day,
+  type Translate,
+} from "./orders-table"
+import {
+  validProductValue,
   lowStock,
   restockQuantity,
   type DashboardStore,
@@ -26,14 +33,17 @@ export function Records<T>({
   columns,
   id,
   open,
+  toolbar,
+  ...tools
 }: {
+  toolbar?: ReactNode
   title: string
   t: Translate
   data: T[]
   columns: RecordColumn<T>[]
   open?: (id: string) => void
   id: (row: T) => string
-}) {
+} & Pick<DataTableProps<T>, "filterBar" | "bulkActions" | "onBulkEdit">) {
   return (
     <section className="pn tb" data-compact={data.length <= 4 || undefined}>
       <DataTable
@@ -44,7 +54,10 @@ export function Records<T>({
         getRowId={id}
         onRowOpen={open}
         empty={t("لا توجد نتائج")}
-      />
+        {...tools}
+      >
+        {toolbar && <DataTable.Toolbar>{toolbar}</DataTable.Toolbar>}
+      </DataTable>
     </section>
   )
 }
@@ -58,15 +71,28 @@ export function Products({
   const { digits } = useBannaa()
   return (
     <>
-      <Button
-        variant={low ? "default" : "outline"}
-        className={"b s justify-self-start" + (low ? " p" : "")}
-        aria-pressed={low}
-        onClick={() => setLow(!low)}
-      >
-        {t("مخزون منخفض")}
-      </Button>
       <Records
+        onBulkEdit={store.editProducts}
+        bulkActions={(ids, clear) => (
+          <Button
+            onClick={() => {
+              store.restock(ids)
+              clear()
+            }}
+          >
+            {t("إضافة")} <bdi>{formatNumber(restockQuantity, digits)}</bdi>
+          </Button>
+        )}
+        toolbar={
+          <QuickChips
+            rows={store.products}
+            group={(p) => (lowStock(p) ? "low" : "")}
+            options={[["low", t("مخزون منخفض")]]}
+            t={t}
+            value={low ? "low" : ""}
+            change={(v) => setLow(!!v)}
+          />
+        }
         title={t("المنتجات")}
         t={t}
         data={low ? store.products.filter(lowStock) : store.products}
@@ -82,6 +108,8 @@ export function Products({
           },
           {
             id: "price",
+            bulkEditable: true,
+            validateBulk: (v) => validProductValue("price", v),
             header: t("السعر (ر.س)"),
             type: "currency",
             accessor: (p) => p.price,
@@ -94,6 +122,8 @@ export function Products({
           },
           {
             id: "stock",
+            bulkEditable: true,
+            validateBulk: (v) => validProductValue("stock", v),
             header: t("المخزون المتبقي"),
             type: "number",
             accessor: (p) => p.stock,
@@ -105,6 +135,7 @@ export function Products({
           },
           {
             id: "add",
+            filterable: false,
             header: t("التوريد"),
             type: "text",
             accessor: () => "",
@@ -155,6 +186,7 @@ export function Customers({
           filter={filter}
           onFilter={setFilter}
           complete={store.completeOrders}
+          onBulkEdit={store.editOrders}
           t={t}
         />
       </>
@@ -170,6 +202,7 @@ export function Customers({
       title={t("العملاء")}
       t={t}
       data={rows}
+      onBulkEdit={store.editCustomers}
       open={select}
       id={(r) => r.id}
       columns={[
@@ -184,7 +217,10 @@ export function Customers({
         {
           id: "city",
           header: t("المدينة"),
-          type: "text",
+          type: "tag",
+          bulkEditable: true,
+          options: cityOptions(store.orders),
+          cell: (r) => <bdi>{r.last.city}</bdi>,
           accessor: (r) => r.last.city,
         },
         {
@@ -212,6 +248,13 @@ export function Customers({
   )
 }
 export function Invoices({ store, t }: Props) {
+  const [payment, setPayment] = useState("")
+  const group = (o: { id: number }) =>
+    store.paid.has(o.id) ? "paid" : "unpaid"
+  const options = [
+    ["paid", t("مدفوعة")],
+    ["unpaid", t("غير مدفوعة")],
+  ]
   const [id, select] = useState<number>()
   const { digits } = useBannaa()
   const number = (id: number) =>
@@ -258,7 +301,18 @@ export function Invoices({ store, t }: Props) {
     <Records
       title={t("الفواتير")}
       t={t}
-      data={store.orders}
+      data={store.orders.filter((o) => !payment || group(o) === payment)}
+      onBulkEdit={store.editInvoices}
+      toolbar={
+        <QuickChips
+          rows={store.orders}
+          group={group}
+          options={options}
+          t={t}
+          value={payment}
+          change={setPayment}
+        />
+      }
       open={(id) => select(Number(id))}
       id={(o) => String(o.id)}
       columns={[
@@ -292,8 +346,10 @@ export function Invoices({ store, t }: Props) {
         {
           id: "paid",
           header: t("الحالة"),
-          type: "text",
-          accessor: (o) => t(store.paid.has(o.id) ? "مدفوعة" : "غير مدفوعة"),
+          type: "tag",
+          bulkEditable: true,
+          options: options.map(([value, label]) => ({ value, label })),
+          accessor: group,
           cell: (o) => (
             <span className={"bdg " + (store.paid.has(o.id) ? "ok" : "wa")}>
               {t(store.paid.has(o.id) ? "مدفوعة" : "غير مدفوعة")}

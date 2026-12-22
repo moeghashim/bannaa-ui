@@ -312,6 +312,14 @@ export function Dashboard({
                 </div>
               )}
             </div>
+            {store.undo && (
+              <div role="status" className="flex items-center gap-2">
+                {t("تم التعديل")}
+                <Button className="b s" variant="outline" onClick={store.undo}>
+                  {t("تراجع")}
+                </Button>
+              </div>
+            )}
             {(page === "home" || page === "reports") && (
               <Overview
                 page={page}
@@ -332,13 +340,13 @@ export function Dashboard({
             )}
             {page === "orders" && (
               <Orders
-                key={JSON.stringify([filter, query, orders.length])}
                 t={t}
                 rows={orders}
                 query={query}
                 filter={filter}
                 onFilter={setFilter}
                 complete={store.completeOrders}
+                onBulkEdit={store.editOrders}
               />
             )}
             {page === "products" && (

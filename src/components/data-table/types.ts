@@ -66,6 +66,9 @@ export type RecordColumn<T> = {
   /** Takes the width left over when the table is narrower than its container. */
   grow?: boolean
   editable?: boolean
+  filterable?: boolean
+  bulkEditable?: boolean
+  validateBulk?: (value: string) => boolean
   aggregate?: Aggregate
   /** Options for tag and person columns; gives a searchable picker when editing. */
   options?: ColumnOption[]
@@ -89,6 +92,9 @@ export type InputKind = "text" | "email" | "tel" | "url" | "numeric" | "decimal"
 export type SortState = { columnId: string; direction: "asc" | "desc" } | null
 
 export type FilterOperator =
+  | "on"
+  | "before"
+  | "after"
   | "contains"
   | "notContains"
   | "is"
@@ -124,6 +130,13 @@ export type RowMenuTarget = {
 export type DataTableProps<T> = {
   labels?: Partial<import("./labels").TableLabels>
   query?: string
+  filterBar?: boolean
+  onBulkEdit?: (
+    rowIds: string[],
+    columnId: string,
+    value: string | boolean
+  ) => void
+  bulkActions?: (rowIds: string[], clear: () => void) => ReactNode
   data: T[]
   getRowId: (row: T) => string
   columns: RecordColumn<T>[]

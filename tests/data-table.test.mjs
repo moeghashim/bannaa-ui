@@ -41,3 +41,13 @@ for (const kind of ["min", "max"])
       kind === "min" ? "0" : "99"
     )
   })
+test("date filters preserve the written day and compare UTC timestamps", () => {
+  const date = { ...column, type: "date" }
+  const match = (row, operator) =>
+    matches(row, date, { operator, value: "2026-12-22" })
+  assert.ok(match("2026-12-22T00:15:00+03:00", "on"))
+  assert.ok(match(Date.UTC(2026, 11, 22, 23), "on"))
+  assert.ok(match("2026-12-21", "before"))
+  assert.ok(match(Date.UTC(2026, 11, 23), "after"))
+  assert.ok(!match(null, "before"))
+})

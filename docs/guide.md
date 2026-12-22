@@ -35,6 +35,8 @@ Set `<html lang="ar" dir="rtl">` in the document for the first paint. In Next.js
 
 `<Dashboard />` works without a router. It has eight pages: `home`, `assistant`, `orders`, `products`, `customers`, `invoices`, `reports` and `settings`. They share one in-memory demo store in `dashboard-store.ts`, so replace that hook with your own data.
 
+Orders, products and invoices have quick filters with counts. Select rows to update order status or city, customer city across all their orders, product price or stock, or invoice payment status. Stock is a whole number from 0 to 100. Restocking adds 20 up to that limit. Undo restores the previous values until the next data change. Reports are read-only.
+
 To give each page its own address, pass three props. Menu items become real links that open in new tabs.
 
 ```tsx
@@ -76,9 +78,13 @@ Open the [component guide](https://moeghashim.github.io/bannaa-ui/?components) t
 
 The `data-table` registry item exports `DataTable`, `RecordColumn<T>` and `TableLabels` from `@/components/data-table`. Inside `BannaaProvider`, pass `data`, `getRowId` (a stable string ID) and `columns`. Each column needs `id`, `header`, `type` and `accessor`. The first column stays pinned at the start. Set `query` for Arabic-aware search and `labels` for partial text overrides.
 
+The filter button lists columns alongside any `DataTable.Toolbar` content. Use `filterable: false` to exclude a column or `filterBar={false}` to hide the button. Active filters remain editable. Date filters use the provider’s calendar and digits. They compare the written day of an ISO string or the UTC day of a millisecond timestamp.
+
+Set `bulkEditable: true` independently of inline editing. Handle `onBulkEdit(rowIds, columnId, value)` for selected rows matching the current search and filters. Values are strings (normalized numbers or ISO dates where applicable) or booleans. Use `validateBulk` for additional numeric constraints and `bulkActions(rowIds, clear)` for custom actions. Call `clear()` after the action.
+
 Use the column menu to sort, filter or hide a column. Drag its handle or press Space, use the arrows and press Space again. Select rows by dragging across checkboxes. Choose a calculation in the footer. For editing, set `editable` on a column and update your data in `onCellCommit(rowId, columnId, value)`. Numeric edits return normalized decimal strings. Boolean edits return booleans.
 
-The `orders-table` item accepts the dashboard’s existing order data and callbacks. In the dashboard, change the import source from `./orders` to `./orders-table` to use virtual scrolling in place of pagination.
+The `orders-table` item accepts the dashboard’s existing order data and callbacks. Pass the optional `onBulkEdit` to edit status and city. The `complete` action works independently.
 
 ## Arabic screens
 

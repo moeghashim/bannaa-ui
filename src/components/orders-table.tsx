@@ -1,19 +1,69 @@
 "use client"
-import { useState, type ComponentProps } from "react"
+import { type ComponentProps } from "react"
 import {
   DataTable,
+  type DataTableProps,
   type RecordColumn,
   type TableLabels,
 } from "@/components/data-table"
 import { arabicLabels } from "@/components/data-table/labels"
 import { Button } from "@/components/ui/button"
 import { useBannaa } from "@/components/bannaa"
-import { arabicFilter, formatNumber } from "@/lib/arabic"
-import { statuses, day, type Order, type Orders as BasicOrders } from "./orders"
+import { fold, arabicFilter, formatNumber } from "@/lib/arabic"
+import {
+  statuses,
+  day,
+  type Order,
+  type Translate,
+  type Orders as BasicOrders,
+} from "./orders"
 
 export { day, statuses, type Order, type Translate } from "./orders"
 
+export function cityOptions(rows: Order[]) {
+  return Array.from(
+    new Map(rows.map((o) => [fold(o.city), o.city])).values(),
+    (value) => ({ value })
+  )
+}
+export function QuickChips<T>({
+  rows,
+  group,
+  options,
+  value,
+  change,
+  t,
+}: {
+  rows: T[]
+  group: (row: T) => string
+  options: string[][]
+  value: string
+  change: (v: string) => void
+  t: Translate
+}) {
+  const { digits } = useBannaa()
+  return (
+    <>
+      {[["", t("الكل")], ...options].map(([key, label]) => (
+        <Button
+          key={key}
+          variant="ghost"
+          className="chip"
+          aria-pressed={key === value}
+          onClick={() => change(key)}
+        >
+          {label}{" "}
+          {formatNumber(
+            key ? rows.filter((row) => group(row) === key).length : rows.length,
+            digits
+          )}
+        </Button>
+      ))}
+    </>
+  )
+}
 type Props = ComponentProps<typeof BasicOrders> & {
+  onBulkEdit?: DataTableProps<Order>["onBulkEdit"]
   labels?: Partial<TableLabels>
 }
 
@@ -23,18 +73,17 @@ export function OrdersTable({
   filter,
   onFilter,
   complete,
+  onBulkEdit,
   t,
   labels,
 }: Props) {
   const { digits } = useBannaa()
-  const [selection, select] = useState<string[]>([])
+
   const status = (o: Order) => t(statuses[o.st][0])
   const found = rows.filter((o) =>
     arabicFilter({ label: [o.id, o.name, o.city, status(o)].join(" ") }, query)
   )
   const visible = found.filter((o) => !filter || o.st === filter)
-  const visibleIds = new Set(visible.map((o) => String(o.id)))
-  const selected = selection.filter((id) => visibleIds.has(id))
   const columns: RecordColumn<Order>[] = [
     {
       id: "id",
@@ -54,7 +103,10 @@ export function OrdersTable({
     {
       id: "city",
       header: t("المدينة"),
-      type: "text",
+      type: "tag",
+      options: cityOptions(rows),
+      bulkEditable: true,
+      cell: (o) => <bdi>{o.city}</bdi>,
       accessor: (o) => o.city,
       width: 128,
     },
@@ -67,6 +119,7 @@ export function OrdersTable({
     },
     {
       id: "st",
+      bulkEditable: true,
       header: t("الحالة"),
       type: "tag",
       accessor: (o) => o.st,
@@ -95,26 +148,6 @@ export function OrdersTable({
       <div className="ph">
         <h2>{t("أحدث الطلبات")}</h2>
       </div>
-      <div className="fl">
-        {[
-          ["", t("الكل")],
-          ...Object.entries(statuses).map(([key, [label]]) => [key, t(label)]),
-        ].map(([key, label]) => (
-          <Button
-            key={key}
-            variant="ghost"
-            className="chip"
-            aria-pressed={key === filter}
-            onClick={() => onFilter(key)}
-          >
-            {label}{" "}
-            {formatNumber(
-              found.filter((o) => !key || key === o.st).length,
-              digits
-            )}
-          </Button>
-        ))}
-      </div>
       <DataTable
         aria-label={t("أحدث الطلبات")}
         labels={{ ...translated, ...labels }}
@@ -122,28 +155,33 @@ export function OrdersTable({
         data={visible}
         getRowId={(o) => String(o.id)}
         defaultSort={{ columnId: "id", direction: "desc" }}
-        selection={selection}
-        onSelectionChange={select}
+        onBulkEdit={onBulkEdit}
+        bulkActions={(ids, clear) => (
+          <Button
+            onClick={() => {
+              complete(ids.map(Number))
+              clear()
+            }}
+          >
+            {t("تحديد كمكتمل")}
+          </Button>
+        )}
         empty={t("لا توجد طلبات مطابقة")}
-      />
-      {selected.length > 0 && (
-        <div className="pg" aria-live="polite">
-          {t("عدد الطلبات المحددة")} {formatNumber(selected.length, digits)}
-          <div>
-            <Button
-              onClick={() => {
-                complete(selected.map(Number))
-                select([])
-              }}
-            >
-              {t("تحديد كمكتمل")}
-            </Button>
-            <Button variant="outline" onClick={() => select([])}>
-              {t("إلغاء التحديد")}
-            </Button>
-          </div>
-        </div>
-      )}
+      >
+        <DataTable.Toolbar>
+          <QuickChips
+            rows={found}
+            group={(o) => o.st}
+            options={Object.entries(statuses).map(([key, [label]]) => [
+              key,
+              t(label),
+            ])}
+            value={filter}
+            change={onFilter}
+            t={t}
+          />
+        </DataTable.Toolbar>
+      </DataTable>
     </section>
   )
 }

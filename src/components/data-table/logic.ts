@@ -67,7 +67,13 @@ export const kindOf = (c: {
       ? "decimal"
       : "text")
 
+export function normalizedNumber(value: string) {
+  const n = parseNumber(value)
+  return Number.isFinite(n) ? String(n) : null
+}
+
 export function operatorsFor(t: ColumnType): FilterOperator[] {
+  if (t === "date") return ["on", "before", "after", "empty", "notEmpty"]
   if (t === "boolean") return ["isTrue", "isFalse"]
   if (t === "number" || t === "currency")
     return ["gt", "lt", "eq", "empty", "notEmpty"]
@@ -97,6 +103,25 @@ export function matches<T>(
       return v === true
     case "isFalse":
       return v !== true
+  }
+  if (
+    f.operator === "on" ||
+    f.operator === "before" ||
+    f.operator === "after"
+  ) {
+    // ISO dates retain their written day. Numeric timestamps use the same UTC day as formatDate.
+    const day =
+      typeof v === "number" && Number.isFinite(new Date(v).getTime())
+        ? new Date(v).toISOString().slice(0, 10)
+        : typeof v === "string"
+          ? v.slice(0, 10)
+          : ""
+    if (!Number.isFinite(Date.parse(day))) return false
+    return f.operator === "on"
+      ? day === f.value
+      : f.operator === "before"
+        ? day < f.value
+        : day > f.value
   }
   const q = fold(f.value.trim())
   if (!q) return true
