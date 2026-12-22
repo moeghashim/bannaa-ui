@@ -26,6 +26,12 @@ Licences checked against installed package metadata.
 - MPL 2.0 — @axe-core/playwright.
 - MIT — GitHub Actions checkout, setup-node, configure-pages, upload-pages-artifact and deploy-pages.
 
+## Component gallery
+
+- [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT) supplies the unmodified RTL UI SDK Nova files under `src/components/ui`, the mobile and highlighted code hooks and the highlighter helper.
+- [@shadcn/react](https://www.npmjs.com/package/@shadcn/react) (MIT) powers the questionnaire and message scroller.
+- [Shiki](https://shiki.style/) (MIT) supplies syntax highlighting for the code block helpers.
+
 ## Fonts
 
 All under the [SIL Open Font License 1.1](https://openfontlicense.org), packaged by [Fontsource](https://fontsource.org).

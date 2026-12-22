@@ -66,6 +66,11 @@ For a custom theme, import its CSS and register the name alongside the built-ins
 ## For coding agents
 
 Run the matching install command above. Keep the shadcn components and use the installed files directly.
+## Arabic component guide
+
+Open the [component guide](https://moeghashim.github.io/bannaa-ui/?components) to search in Arabic or English, try each example and copy its install command and TSX. Examples assume an RTL UI SDK Nova project with Bannaa set up. [Component status](docs/component-status.md) lists the checks and remaining issues, including the native form fallback and English mobile sidebar labels.
+
+## Built on
 
 - Pass `arabicFilter` from `@/lib/arabic` to UI SDK list filters. Searching for احمد finds أحمد. Persian ی and ک match Arabic ي and ك. Filters and highlights ignore surrounding spaces. Use `matchRanges` for original string offsets.
 - Format ISO dates in UTC with `formatDate`. Use `formatNumber`, `formatCurrency`, `parseNumber` and `plural` for numbers and Arabic copy.
