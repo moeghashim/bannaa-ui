@@ -11,15 +11,15 @@
   align-items: center;
   gap: 1rem;
 }
-.strip,
-.site-footer,
 .public {
-  width: min(100% - 2rem, 74rem);
+  width: min(100% - 2 * var(--page-gutter), 74rem);
   margin-inline: auto;
 }
+/* Pages have different content widths, so the header and footer span the window
+   and the menu stays in one place on all of them. */
 .strip,
 .site-footer {
-  padding-block: 1rem;
+  padding: 1rem var(--page-gutter);
   font-size: 0.94rem;
 }
 .strip {
@@ -28,12 +28,7 @@
 /* The dashboard sizes its sidebar and chat to the space below the header. */
 :root {
   --page-header: 89px;
-}
-/* The dashboard fills the window, so the header and footer meet its edges. */
-.strip.wide,
-.site-footer.wide {
-  width: 100%;
-  padding-inline: 1.5rem;
+  --page-gutter: 1.5rem;
 }
 .strip nav {
   display: flex;
@@ -41,7 +36,9 @@
   gap: clamp(0.8rem, 2vw, 2rem);
   flex: 1;
   overflow: auto;
+  /* Room for focus rings, without moving the logo off the page edge. */
   padding: 0.3rem;
+  margin-inline-start: -0.3rem;
   white-space: nowrap;
 }
 .strip nav a:first-child {
@@ -256,6 +253,7 @@
 @media (max-width: 960px) {
   :root {
     --page-header: 71px;
+    --page-gutter: 1rem;
   }
   .samples,
   .proof {

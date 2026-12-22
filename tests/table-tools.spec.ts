@@ -110,11 +110,12 @@ test("filtered selection changes only matching orders and customer totals", asyn
   await page.locator(".rec-filter-pick button").click()
   await page.getByRole("option", { name: "ملغى" }).click()
   await page.locator(".rec-filter-apply").click()
+  const filter = page.getByRole("button", { name: "تصفية", exact: true })
+  // Focus returns to the toolbar on the next frame and would interrupt typing.
+  await expect(filter).toBeFocused()
   await page.getByRole("searchbox").clear()
   await page.locator(".rec-filter-x").click()
-  await expect(
-    page.getByRole("button", { name: "تصفية", exact: true })
-  ).toBeFocused()
+  await expect(filter).toBeFocused()
   await expect(page.locator("tbody .bdg").first()).toHaveText("ملغى")
   await expect(page.locator("tbody .bdg").nth(1)).toHaveText("قيد التجهيز")
   await page.locator(".sb").getByRole("link", { name: "العملاء" }).click()
