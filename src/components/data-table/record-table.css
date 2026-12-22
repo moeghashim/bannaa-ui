@@ -434,7 +434,10 @@ SOFTWARE.
     color: var(--text);
   }
 }
+/* In a narrow column the label shortens first, so the total stays readable. */
 .rec-calc-val {
+  flex: none;
+  max-width: 100%;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }

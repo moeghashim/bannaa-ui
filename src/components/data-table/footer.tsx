@@ -93,8 +93,12 @@ export function AggregateRow<T>({
                 >
                   {val ? (
                     <>
-                      <span>{aggLabel[kind]}</span>
-                      <span className="rec-calc-val">{val}</span>
+                      <span className="rec-trunc" title={aggLabel[kind]}>
+                        {aggLabel[kind]}
+                      </span>
+                      <span className="rec-trunc rec-calc-val" title={val}>
+                        {val}
+                      </span>
                     </>
                   ) : (
                     <>

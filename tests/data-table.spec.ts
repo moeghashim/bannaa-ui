@@ -257,3 +257,23 @@ test.describe("regression", () => {
     await expect(page.locator("#selection")).toHaveText("0,1,2,3")
   })
 })
+
+test("a long total stays inside a narrow column", async ({ page }) => {
+  for (const width of [110, 80]) {
+    await page.goto("tests/data-table.html?amount=" + width)
+    const total = page.locator(".rec-calc-val", { hasText: "٥٠٬٠٠٥٬٠٠٠" })
+    await expect(total).toBeVisible()
+    const cell = page.locator("tfoot td").filter({ has: total })
+    const [box, ...parts] = await cell.evaluate((td) =>
+      [td, ...td.querySelectorAll(".rec-trunc")].map((item) => {
+        const { left, right } = item.getBoundingClientRect()
+        return { left, right, cut: item.scrollWidth > item.clientWidth }
+      })
+    )
+    for (const part of parts) {
+      expect(part.left).toBeGreaterThanOrEqual(box.left)
+      expect(part.right).toBeLessThanOrEqual(box.right)
+    }
+    if (width === 110) expect(parts[1].cut).toBe(false)
+  }
+})
