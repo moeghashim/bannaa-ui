@@ -1,0 +1,74 @@
+.maker-bar,
+.maker-tools {
+  background: var(--sf);
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+}
+.maker-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-block-end: 1px solid var(--bd);
+}
+.maker-bar h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-inline-end: 1rem;
+}
+.maker-dot {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 50%;
+}
+.maker-layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+}
+.maker-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  border-inline-end: 1px solid var(--bd);
+}
+.maker-tools label {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+.maker-tools select,
+.maker-color {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2rem;
+  border: 1px solid var(--input);
+  padding-inline: 0.6rem;
+  border-radius: var(--rs);
+  font-weight: 400;
+  background: var(--sf);
+}
+.maker-tools input[type="color"] {
+  cursor: pointer;
+  padding: 0;
+  inline-size: 2.5rem;
+}
+.maker-tools summary,
+.maker-bar button,
+.maker-tools button {
+  cursor: pointer;
+}
+.maker-tools button.border-border,
+.maker-bar button.border-border {
+  border-color: var(--input);
+}
+@media (max-width: 850px) {
+  .maker-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .maker-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    align-items: start;
+  }
+}
