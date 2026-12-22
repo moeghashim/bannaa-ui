@@ -899,8 +899,11 @@ function DataTableRoot<T>({
                 column={c}
                 initial={existing}
                 onApply={(op, value) => {
+                  // Filters can be saved and restored, so check the ones in use.
+                  let n = 0
+                  while (filters.some((f) => f.id === `f-${c.id}-${n}`)) n++
                   const next: ColumnFilter = {
-                    id: existing?.id ?? `f-${c.id}-${filters.length}-${value}`,
+                    id: existing?.id ?? `f-${c.id}-${n}`,
                     columnId: c.id,
                     operator: op,
                     value,

@@ -43,6 +43,31 @@ test("filter", async ({ page }) => {
   await expect(page.locator("tr[data-row-id]")).toHaveCount(1)
   await expect(page.locator('[data-cell="0:1"]')).toHaveAccessibleName(/أَحْمد/)
 })
+test("filters stay independent after editing and removing", async ({
+  page,
+}) => {
+  const chips = page.locator(".rec-filter-chip")
+  const apply = async (value: string) => {
+    await page.getByRole("textbox").fill(value)
+    await page.getByRole("button", { name: "تطبيق التصفية" }).click()
+    await expect(page.getByRole("textbox")).toHaveCount(0)
+  }
+  const add = async (value: string) => {
+    await page.locator('[data-th="amount"] .rec-th-btn').click()
+    await page.getByRole("menuitem", { name: "تصفية" }).click()
+    await apply(value)
+  }
+  await add("10")
+  await add("100")
+  await chips.last().locator(".rec-filter-edit").click()
+  await apply("200")
+  await chips.first().locator(".rec-filter-x").click()
+  await add("100")
+  await expect(chips).toHaveCount(2)
+  await chips.first().locator(".rec-filter-x").click()
+  await expect(chips).toHaveCount(1)
+  await expect(chips).toContainText("100")
+})
 test("drag", async ({ page }) => {
   const grip = await page.getByLabel("نقل العمود الاسم").boundingBox()
   const next = await page.locator('[data-th="amount"]').boundingBox()
