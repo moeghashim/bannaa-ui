@@ -103,7 +103,7 @@ export function Settings({
                 }
                 onClick={() => change(v)}
               >
-                <bdi>{t[v]}</bdi>
+                <bdi>{(t as Record<string, string>)[v] ?? v}</bdi>
               </Button>
             )
           })}

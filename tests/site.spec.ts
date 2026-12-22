@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 
 async function audit(page: Page) {
+  await page.locator("main").waitFor()
   await page.evaluate(() => document.fonts.ready)
   expect(
     await page.evaluate(() => {

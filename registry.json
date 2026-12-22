@@ -168,10 +168,9 @@
       ],
       "registryDependencies": [
         "moeghashim/bannaa-ui/chart-line",
-        "table",
+        "moeghashim/bannaa-ui/orders-table",
         "input",
-        "dialog",
-        "checkbox"
+        "dialog"
       ],
       "files": [
         {
@@ -183,11 +182,6 @@
           "path": "src/components/dashboard.css",
           "type": "registry:file",
           "target": "@components/dashboard.css"
-        },
-        {
-          "path": "src/components/orders.tsx",
-          "type": "registry:file",
-          "target": "@components/orders.tsx"
         }
       ]
     },

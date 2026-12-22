@@ -520,10 +520,15 @@ function DataTableRoot<T>({
             <colgroup>
               <col style={{ width: 32 }} />
               {columns.map((c) => (
-                <col key={c.id} style={{ width: c.width ?? 150 }} />
+                <col
+                  key={c.id}
+                  style={{ width: c.grow ? undefined : (c.width ?? 150) }}
+                />
               ))}
               {trailing && <col style={{ width: trailingWidth }} />}
-              <col />
+              <col
+                style={{ width: columns.some((c) => c.grow) ? 0 : undefined }}
+              />
             </colgroup>
             <thead>
               <tr aria-rowindex={1}>

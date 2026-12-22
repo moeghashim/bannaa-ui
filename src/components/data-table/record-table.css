@@ -773,6 +773,19 @@ SOFTWARE.
 .rec-th-inner .rec-grip + [data-slot="menu-trigger"] {
   padding-inline-start: 2px;
 }
+/* Sit in the cell padding so header text lines up with the values below it. */
+@media (hover: hover) and (pointer: fine) {
+  .rec-grip {
+    position: absolute;
+    inset-block-start: 5px;
+    inset-inline-start: 0;
+    width: 8px;
+    margin: 0;
+  }
+  .rec-th-inner .rec-grip + [data-slot="menu-trigger"] {
+    padding-inline-start: 8px;
+  }
+}
 /* The column being moved sits at its proposed position; a --focus line shows where it lands. */
 .rec-th[data-grabbed],
 .rec-td[data-col-grabbed] {

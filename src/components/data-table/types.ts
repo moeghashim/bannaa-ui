@@ -63,6 +63,8 @@ export type RecordColumn<T> = {
   type: ColumnType
   accessor: (row: T) => CellValue
   width?: number
+  /** Takes the width left over when the table is narrower than its container. */
+  grow?: boolean
   editable?: boolean
   aggregate?: Aggregate
   /** Options for tag and person columns; gives a searchable picker when editing. */

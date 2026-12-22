@@ -23,7 +23,7 @@ npx shadcn@latest add "$tmp/r/theme-zellij.json" -y
 grep -q 'theme-zellij.css' src/index.css
 npm run build
 grep -q 'data-theme=.*zellij' dist/assets/*.css
-"$root/node_modules/.bin/shadcn" add "$tmp/r/dashboard.json" "$tmp/r/chart-bar.json" -y --overwrite
+"$root/node_modules/.bin/shadcn" add $(ls "$tmp"/r/*.json | grep -v /registry.json) -y --overwrite
 cat >src/main.tsx <<'TS'
 import "./index.css"
 import { createRoot } from "react-dom/client"

@@ -107,6 +107,7 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
         { theme, mode }
       )
       await page.reload()
+      await expect(page.locator("[data-block]")).toHaveCount(5)
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
       await expect(page.locator("html")).toHaveClass(
         mode === "dark" ? "dark" : ""

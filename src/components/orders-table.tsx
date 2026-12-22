@@ -41,7 +41,13 @@ export function OrdersTable({
       width: 112,
       format: (n) => formatNumber(n, digits, { useGrouping: false }),
     },
-    { id: "name", header: t("العميل"), type: "text", accessor: (o) => o.name },
+    {
+      id: "name",
+      header: t("العميل"),
+      type: "text",
+      accessor: (o) => o.name,
+      grow: true,
+    },
     {
       id: "city",
       header: t("المدينة"),

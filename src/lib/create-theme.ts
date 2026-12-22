@@ -137,11 +137,12 @@ function palette(opts: Recipe, dark: boolean) {
   const tx = neutral(0.245, 0.955, 0.019)
   const sbt = solid ? ink(sb) : fit(tx, 4.5, sideLimit)
   const status = (h: number) => fit(tint(0.43, 0.81, h, 0.125))
+  const bd = neutral(0.876, 0.35)
   const tokens = {
     ...surfaces,
     tx,
     mu: fit(neutral(0.5, 0.75, 0.021)),
-    bd: neutral(0.876, 0.35),
+    bd,
     bi: fit(neutral(0.61, 0.61, 0.018), 3),
     pr,
     on: ink(pr),
@@ -158,7 +159,7 @@ function palette(opts: Recipe, dark: boolean) {
     sba,
     sbt,
     sbat: solid ? pr : sbt,
-    sbb: sbt,
+    sbb: solid ? sb : bd,
     lg: solid ? sbt : fit(brand, 3, sideLimit, "lg"),
     hero: alternate,
     herot: ink(alternate),
