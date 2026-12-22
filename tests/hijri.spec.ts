@@ -5,12 +5,12 @@ test.use({ viewport: { width: 390, height: 844 } })
 const triggers = (page: Page) =>
   page.getByRole("button", { name: "فتح التقويم" })
 const day = (page: Page, iso: string) =>
-  page.locator(`[role=gridcell][data-value="${iso}"]`)
+  page.locator(`[role=dialog] [role=gridcell][data-value="${iso}"]`)
 
 test("Arabic input, selection, keyboard and RTL across calendar boundaries", async ({
   page,
 }) => {
-  await page.goto("./?gallery")
+  await page.goto("./?components")
   const input = page.getByLabel("التاريخ (ميلادي)")
   await input.fill("٢٠٢٤-٠٣-٣١")
   await input.press("Enter")
@@ -23,7 +23,9 @@ test("Arabic input, selection, keyboard and RTL across calendar boundaries", asy
   await page.keyboard.press("ArrowRight")
   await expect(day(page, "2024-03-31")).toBeFocused()
   await page.getByRole("dialog").getByRole("button", { name: "هجري" }).click()
-  await expect(page.locator("[role=gridcell][data-value]")).toHaveCount(30)
+  await expect(
+    page.locator("[role=dialog] [role=gridcell][data-value]")
+  ).toHaveCount(30)
   await day(page, "2024-04-09").focus()
   await page.keyboard.press("ArrowLeft")
   await expect(day(page, "2024-04-10")).toBeFocused()
@@ -36,9 +38,11 @@ test("Arabic input, selection, keyboard and RTL across calendar boundaries", asy
   await expect(triggers(page).first()).toBeFocused()
 })
 test("range selection in Umm al-Qura with Arabic digits", async ({ page }) => {
-  await page.goto("./?gallery")
+  await page.goto("./?components")
+  await page.locator(".strip .preferences").click()
   await page.getByRole("button", { name: "هجري", exact: true }).click()
   await page.getByRole("button", { name: "١٢٣" }).click()
+  await page.keyboard.press("Escape")
   const start = page.getByLabel("من تاريخ (هجري)")
   await start.fill("1445-09-01")
   await start.press("Enter")
@@ -54,10 +58,12 @@ test("range selection in Umm al-Qura with Arabic digits", async ({ page }) => {
 for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
   for (const mode of ["light", "dark"]) {
     test("picker " + theme + " " + mode, async ({ page }) => {
-      await page.goto("./?gallery#" + theme)
+      await page.goto("./?components#" + theme)
+      await page.locator(".strip .preferences").click()
       await page
         .getByRole("button", { name: mode === "dark" ? "داكن" : "فاتح" })
         .click()
+      await page.keyboard.press("Escape")
       await triggers(page).first().click()
       const dialog = page.getByRole("dialog")
       await expect(dialog).toBeVisible()
@@ -79,7 +85,7 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
 test("rejects invalid typed dates and clamps keyboard navigation at the table limits", async ({
   page,
 }) => {
-  await page.goto("./?gallery")
+  await page.goto("./?components")
   const input = page.getByLabel("التاريخ (ميلادي)")
   for (const invalid of ["2024-02-30", "1937-03-13", "2077-11-17"]) {
     await input.fill(invalid)
@@ -102,13 +108,15 @@ test("rejects invalid typed dates and clamps keyboard navigation at the table li
 test("published Muharram 1409 date in input, header and accessible day label", async ({
   page,
 }) => {
-  await page.goto("./?gallery")
+  await page.goto("./?components")
   const input = page.getByLabel("التاريخ (ميلادي)")
   await input.fill("1988-08-13")
   await input.press("Enter")
   await triggers(page).first().click()
   await page.getByRole("dialog").getByRole("button", { name: "هجري" }).click()
-  await expect(page.getByRole("grid")).toHaveAccessibleName(/محرم 1409/)
+  await expect(page.getByRole("dialog").getByRole("grid")).toHaveAccessibleName(
+    /محرم 1409/
+  )
   await expect(day(page, "1988-08-13")).toHaveAccessibleName(/1 محرم 1409/)
   await expect(page.getByLabel("التاريخ (هجري)")).toHaveValue("1409-01-01")
 })

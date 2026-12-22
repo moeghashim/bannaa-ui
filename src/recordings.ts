@@ -145,3 +145,16 @@ export const recordings = [
     ],
   },
 ] satisfies (ScreenSpec & { title: string; prompt: string })[]
+
+export function snapshot(sections: ScreenSpec["sections"], step: number) {
+  let remaining = step
+  return {
+    sections: sections
+      .map((s) => {
+        const items = s.items.slice(0, Math.max(0, remaining))
+        remaining -= items.length
+        return { ...s, items }
+      })
+      .filter((s) => s.items.length),
+  }
+}

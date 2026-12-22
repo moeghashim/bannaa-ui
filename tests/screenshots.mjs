@@ -7,7 +7,10 @@ try {
     reducedMotion: "reduce",
   })
   for (const theme of ["bannaa", "terminal", "diwan", "zellij"]) {
-    await page.goto("http://localhost:5173/bannaa-ui/#" + theme)
+    await page.goto(
+      `http://localhost:${process.env.PORT ?? 5173}/bannaa-ui/?dashboard#` +
+        theme
+    )
     await page
       .locator('html[data-theme="' + theme + '"] .recharts-area')
       .waitFor()

@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs"
 import { test, expect, type Page } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
+
+const items = JSON.parse(readFileSync("registry.json", "utf8")).items
 
 async function audit(page: Page) {
   await page.locator("main").waitFor()
@@ -28,10 +31,12 @@ async function audit(page: Page) {
 for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
   for (const mode of ["light", "dark"]) {
     test(theme + " " + mode, async ({ page }) => {
-      await page.goto("./#" + theme)
+      await page.goto("./?dashboard#" + theme)
+      await page.locator(".strip .preferences").click()
       await page
         .getByRole("button", { name: mode === "dark" ? "داكن" : "فاتح" })
         .click()
+      await page.keyboard.press("Escape")
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
       for (const width of [1360, 768, 390]) {
         await page.setViewportSize({ width, height: 920 })
@@ -62,7 +67,7 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
       await expect(page.locator("tbody")).toContainText("مكة")
       await search.fill("۴۲۱۸")
       await expect(page.locator("tbody tr")).toHaveCount(1)
-      await page.goto("./?gallery")
+      await page.goto("./?components")
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
       for (const width of [390, 768, 1360]) {
         await page.setViewportSize({ width, height: 920 })
@@ -71,16 +76,20 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
       const tabs = page.getByRole("tab")
       await tabs.first().press("ArrowLeft")
       await expect(tabs.nth(1)).toBeFocused()
-      const select = page.getByRole("combobox")
+      const select = page.locator("#bannaa-components").getByRole("combobox")
       await select.press("Enter")
       await page.keyboard.press("ArrowDown")
       await page.keyboard.press("Enter")
       await expect(select).toContainText("مكة")
       await select.press("Enter")
       await page.getByLabel("بحث في المدن").fill("ابها")
-      await expect(page.getByRole("option")).toHaveText("أبها")
+      await expect(page.locator("[data-slot=select-item]:visible")).toHaveText(
+        "أبها"
+      )
       await page.keyboard.press("Escape")
-      const button = page.getByRole("button", { name: "مراجعة" })
+      const button = page
+        .locator("#bannaa-components")
+        .getByRole("button", { name: "مراجعة" })
       await button.press("Enter")
       await expect(page.getByRole("dialog")).toBeVisible()
       await page.keyboard.press("Escape")
@@ -88,17 +97,21 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
     })
   }
 test("time axes, digit and calendar persistence", async ({ page }) => {
-  await page.goto("./?gallery")
+  await page.goto("./?components")
+  await page.locator(".strip .preferences").click()
   await page.getByRole("button", { name: "١٢٣" }).click()
   await page.getByRole("button", { name: "هجري" }).click()
-  const bars = page.locator(".recharts-bar-rectangle path")
+  await page.keyboard.press("Escape")
+  const bars = page.locator("#bannaa-components .recharts-bar-rectangle path")
   await expect(bars).toHaveCount(8)
   for (const bar of await bars.all())
     expect((await bar.boundingBox())!.width).toBeLessThanOrEqual(24)
   for (const rtl of [false, true]) {
     if (rtl)
       await page.getByRole("button", { name: "بدء الرسم من اليمين" }).click()
-    for (const chart of await page.locator("[data-slot=chart]").all()) {
+    for (const chart of await page
+      .locator("#bannaa-components [data-slot=chart]")
+      .all()) {
       const ticks = chart.locator(".recharts-xAxis-tick-labels text")
       await expect(ticks).toHaveCount(4)
       const xs = await ticks.evaluateAll((nodes) =>
@@ -114,7 +127,7 @@ test("time axes, digit and calendar persistence", async ({ page }) => {
       expect(axis!.x < Math.min(...xs)).toBe(!rtl)
     }
   }
-  await page.goto("./")
+  await page.goto("./?dashboard")
   await expect(page.locator(".hd p")).toContainText("١٤٤٨")
   await page.getByRole("button", { name: "عرض كجدول" }).click()
   await expect(
@@ -122,11 +135,93 @@ test("time axes, digit and calendar persistence", async ({ page }) => {
   ).toHaveAttribute("aria-label", "المبيعات اليومية")
 })
 test("create an order with Arabic digits", async ({ page }) => {
-  await page.goto("./")
+  await page.goto("./?dashboard")
   await page.getByRole("button", { name: "طلب جديد" }).click()
   const form = page.getByRole("dialog")
   await form.getByLabel("اسم العميل").fill("متجر تجريبي")
   await form.getByLabel("المبلغ").fill("١٢٣٫٥")
   await form.getByRole("button", { name: "إضافة الطلب" }).click()
   await expect(page.locator("tbody tr").first()).toContainText("123.5")
+})
+for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
+  for (const mode of ["light", "dark"]) {
+    test("public " + theme + " " + mode, async ({ page }) => {
+      await page.addInitScript(
+        (settings) => localStorage.setItem("bannaa", JSON.stringify(settings)),
+        { theme, mode }
+      )
+      for (const route of ["./", "?install"]) {
+        await page.goto(route + "#" + theme)
+        if (route === "./")
+          await expect(page.locator(".stage form")).toHaveAttribute(
+            "aria-busy",
+            "false"
+          )
+        else await expect(page.locator("article")).toHaveCount(items.length)
+        for (const width of [390, 768, 1360]) {
+          await page.setViewportSize({ width, height: 920 })
+          await page.locator(".preferences").press("Enter")
+          await expect(page.locator(".prefs")).toBeVisible()
+          await audit(page)
+          await page.keyboard.press("Escape")
+          await expect(page.locator(".preferences")).toBeFocused()
+        }
+      }
+    })
+  }
+test("English, settings, Arabic interactions and copy", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  await page.goto("./#terminal")
+  await page.getByText("English").click()
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.locator(".stage form")).toHaveAttribute("dir", "rtl")
+  await expect(page.locator("blockquote")).toHaveText(
+    "أنشئ شاشة لحجز موعد في العيادة مع عرض الفترات المتاحة."
+  )
+  await page.getByRole("button", { name: "For your agent" }).click()
+  expect(await clipboard()).toMatch(/llms.txt.*SKILL.md\nnpx shadcn/)
+  await page.locator(".command button").click()
+  expect(await clipboard()).toMatch(/bannaa-ui\/start$/)
+  await page.getByRole("searchbox").fill("احمد")
+  await expect(page.locator(".proof")).toContainText("أحمد")
+  await page.getByText("Switch to Hijri").click()
+  await page.getByText("Switch digits").click()
+  await expect(page.locator(".proof")).toContainText("١٢٬٣٤٥")
+  await page.getByRole("button", { name: "فاتورة", exact: true }).click()
+  await page.locator(".samples button").last().press("Enter")
+  await expect(page.locator(".stage")).toHaveAttribute("data-theme", "zellij")
+  await expect(page.locator(".stage")).toContainText("فاتورة خدمات التصميم")
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "zellij")
+  await page.getByRole("link", { name: "Install", exact: true }).click()
+  await page.locator("article button").last().press("Enter")
+  expect(await clipboard()).toMatch(/theme-zellij$/)
+})
+test("playback pauses and changes example and theme", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("./#bannaa")
+  await page.getByRole("button", { name: "إيقاف مؤقت" }).click()
+  await expect(page.locator(".stage form")).toHaveAttribute("aria-busy", "true")
+  await page.getByRole("button", { name: "متابعة", exact: true }).click()
+  await expect(page.locator(".stage")).toHaveAttribute(
+    "data-theme",
+    "terminal",
+    { timeout: 13000 }
+  )
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "bannaa")
+})
+test("mobile navigation and theme maker preferences", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("./?lang=en#diwan")
+  await page.getByRole("button", { name: "Menu" }).press("Enter")
+  await page.locator(".mobile-pages").getByText("Theme maker").press("Enter")
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "diwan")
+  await page.getByRole("button", { name: "Display settings" }).press("Enter")
+  await expect(page.locator(".prefs [role=group]")).toHaveCount(2)
+  await expect(page.locator(".prefs")).toContainText("Digits")
+  await expect(page.locator(".prefs")).toContainText("Calendar")
 })

@@ -308,6 +308,12 @@ export default function ThemeMaker({
               {t("نسخ أمر التثبيت")}
             </Button>
           </fieldset>
+          <p>{t("بعد التثبيت، استورد ملف السمة وسجّل اسمها في مزوّد بنّاء.")}</p>
+          <code
+            dir="ltr"
+            className="block wrap-anywhere"
+          >{`import "@/components/theme-${recipe.name}.css"
+<BannaaProvider themes={["${recipe.name}"]} defaultTheme="${recipe.name}">…</BannaaProvider>`}</code>
           <span role="status">{message}</span>
         </section>
         <div

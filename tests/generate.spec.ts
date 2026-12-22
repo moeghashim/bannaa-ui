@@ -7,9 +7,10 @@ for (const example of recordings)
     await page.addStyleTag({ content: "*{transition:none!important}" })
     await page.getByRole("button", { name: example.title, exact: true }).click()
     await page.getByText("اكتملت المعاينة").waitFor()
+    await page.locator(".strip .preferences").click()
     for (const theme of ["bannaa", "terminal", "diwan", "zellij"]) {
       await page
-        .locator(".strip [role=group]")
+        .locator(".prefs [role=group]")
         .first()
         .getByRole("button")
         .nth(["bannaa", "terminal", "diwan", "zellij"].indexOf(theme))

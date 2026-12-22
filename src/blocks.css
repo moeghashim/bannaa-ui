@@ -1,5 +1,5 @@
 @media print {
-  #root:has(.blocks-page) > :not(main),
+  #root:has(.blocks-page) > :is(header, footer),
   .blocks-page > :not([data-block="invoice"]),
   .blocks-page section > bdi {
     display: none;

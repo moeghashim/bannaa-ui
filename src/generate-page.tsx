@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { GeneratedScreen } from "./components/generate"
 import { systemPrompt } from "./components/screen-catalogue"
-import { recordings } from "./recordings"
+import { recordings, snapshot } from "./recordings"
 
 const defaults = {
   title: "توليد الشاشات",
@@ -43,16 +43,7 @@ export function GeneratePage({
     setEdit(undefined)
     setStatus("")
   }
-  let remaining = step
-  let spec: unknown = {
-    sections: sections
-      .map((s) => {
-        const items = s.items.slice(0, Math.max(0, remaining))
-        remaining -= items.length
-        return { ...s, items }
-      })
-      .filter((s) => s.items.length),
-  }
+  let spec: unknown = snapshot(sections, step)
   let error = false
   if (edit !== undefined) {
     try {

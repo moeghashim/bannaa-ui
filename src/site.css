@@ -1,67 +1,290 @@
-.strip {
+.strip,
+.end,
+.public,
+.links,
+.start,
+.examples,
+.command,
+.samples > button > span,
+.installs article {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
   align-items: center;
-  padding: 10px 16px;
-  font:
-    13px/1.4 system-ui,
-    sans-serif;
-  background: #1b1c1f;
-  color: #e9eaec;
-  color-scheme: dark;
+  gap: 1rem;
 }
-.strip div {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+.strip,
+.end,
+.public {
+  width: min(100% - 2rem, 74rem);
+  margin-inline: auto;
+}
+.strip,
+.end {
+  padding-block: 1rem;
+  font-size: 0.94rem;
+}
+.strip {
+  border-block-end: 1px solid var(--bd);
 }
 .strip nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
-.strip a {
-  text-decoration: none;
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 2rem);
+  flex: 1;
+  overflow: auto;
+  padding: 0.3rem;
   white-space: nowrap;
-  padding-block: 4px;
-  border-block-end: 2px solid transparent;
+}
+.strip nav a:first-child {
+  font: 700 1.65rem var(--fh);
+  color: var(--pr);
 }
 .strip a:hover,
-.strip a[aria-current] {
-  border-block-end-color: currentcolor;
+.strip a[aria-current]:not(:first-child),
+.public a,
+.end a:hover,
+.proof button:not([aria-pressed]) {
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
 }
-.strip span {
-  color: #a5a8af;
-  margin-inline-end: 6px;
+.strip button,
+.examples button,
+.prefs button,
+.samples button {
+  cursor: pointer;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--rs);
 }
 .strip button {
-  border: 0;
-  background: transparent;
-  color: #d5d7db;
-  padding: 6px 10px;
-  border-radius: 6px;
+  border: 1px solid var(--mu);
+  padding: 0.65rem;
+}
+.prefs {
+  z-index: 60;
+  max-width: 94vw;
+  width: 21rem;
+  padding: 1rem;
+}
+.prefs strong {
+  display: block;
+  padding-block: 0.4rem;
+}
+.prefs button:hover,
+.examples button:hover,
+.strip button:hover {
+  background: var(--ac);
+  color: var(--act);
+}
+.prefs [aria-pressed="true"],
+.examples [aria-pressed="true"] {
+  color: var(--on);
+  background: var(--pr);
+}
+.end {
+  border-block-start: 1px solid var(--bd);
+  flex-wrap: wrap;
+  margin-top: 3rem;
+}
+.public {
+  display: block;
+  line-height: 1.85;
+  padding-block: 2rem;
+}
+.public > section + section {
+  margin-block-start: 3rem;
+}
+.public h1,
+.public h2 {
+  font-weight: var(--hw);
+  line-height: 1.45;
+}
+.public h1 {
+  font-size: clamp(2rem, 4.2vw, 3.65rem);
+}
+.public h1 span {
+  color: var(--pr);
+}
+.public > section > h2 {
+  font-size: 1.7rem;
+  margin-bottom: 1rem;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  gap: 5%;
+  align-items: center;
+}
+.pitch {
+  display: grid;
+  gap: 0.85rem;
+}
+.pitch > p {
+  font-size: 1.14rem;
+  max-width: 40ch;
+}
+.pitch small,
+.public section > p,
+.installs p {
+  color: var(--mu);
+}
+.examples {
+  gap: 0.2rem;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+.examples button {
+  min-height: 2.25rem;
+}
+.pitch blockquote {
+  border-inline-start: 3px solid var(--fo);
+  padding-inline: 1rem;
+  font-size: 1.12rem;
+  height: 4.2em;
+  line-height: 1.8;
+}
+.pitch i {
+  border-inline-end: 2px solid var(--pr);
+}
+.stage[data-theme] {
+  height: 33rem;
+  overflow: auto;
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  background: var(--ac);
+}
+.stage[data-theme="terminal"] {
+  border: 2px solid var(--tx);
+  background: var(--bg);
+}
+.stage[data-theme="diwan"] {
+  border-inline: 0;
+  border-block: 4px double var(--tx);
+  background: var(--bg);
+}
+.stage[data-theme="zellij"] {
+  background: var(--th);
+  border-inline-start: 1.2rem solid var(--sb);
+}
+.stage form {
+  align-content: start;
+  padding-block-start: 1rem;
+}
+.start,
+.links,
+.installs article {
+  flex-wrap: wrap;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--bd);
+}
+.start,
+.links {
+  justify-content: space-between;
+}
+.command {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--rs);
+  padding: 0.7rem;
+  justify-content: space-between;
+  flex: 1;
+  min-width: min(100%, 31rem);
+  max-width: 100%;
+}
+.command bdi {
+  font: 0.87rem/1.65 monospace;
+  overflow-wrap: anywhere;
+}
+.samples,
+.proof {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.samples button {
+  border: 1px solid var(--mu);
+  border-block-start: 6px solid var(--pr);
+  text-align: start;
+  padding: 1rem;
+}
+.samples button[aria-pressed="true"] {
+  outline: 2px solid var(--fo);
+  outline-offset: 3px;
+}
+.samples > button > span {
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.proof > *,
+.proof bdi {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.proof button {
+  text-align: start;
   cursor: pointer;
 }
-.strip button:hover {
-  background: #2c2e33;
+.proof bdi {
+  font-size: 1.25rem;
+  font-weight: bold;
 }
-.strip button[aria-pressed="true"] {
-  background: #e9eaec;
-  color: #1b1c1f;
+.proof .examples button {
+  padding: 0.2rem 0.48rem;
 }
-.strip :focus-visible {
-  outline: 2px solid #8ab4ff;
-  outline-offset: 1px;
+.installs > p {
+  margin-block-end: 2rem;
 }
-.strip a {
-  color: inherit;
+.installs article {
+  border-block-end: 0;
 }
-.strip button {
-  white-space: nowrap;
+.installs article > div:first-child {
+  flex: 1;
 }
-.strip div {
-  flex-wrap: wrap;
+@media (max-width: 960px) {
+  .samples,
+  .proof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .stage[data-theme] {
+    padding: 0.75rem;
+    height: 35rem;
+  }
+  .strip {
+    gap: 0.7rem;
+    padding-block: 0.45rem;
+  }
+  .public {
+    padding-block: 1.2rem;
+  }
+  .pitch {
+    gap: 0.5rem;
+  }
+  .pitch blockquote {
+    height: 5.4em;
+  }
+  .public > section + section {
+    margin-block-start: 1.5rem;
+  }
+}
+@media (max-width: 550px) {
+  .proof {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .samples button {
+    padding: 0.6rem;
+  }
+  .examples button {
+    padding: 0.35rem 0.5rem;
+  }
+  .command bdi {
+    font-size: 0.78rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -69,5 +292,26 @@
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+[data-demo="dropdown-menu"] > button {
+  justify-self: start;
+}
+.strip .mobile {
+  display: none;
+}
+.mobile-pages a {
+  padding: 0.45rem 0.75rem;
+}
+@media (max-width: 960px) {
+  .strip .mobile {
+    display: block;
+  }
+  .strip nav a:not(:first-child):not(:last-child) {
+    display: none;
+  }
+  .strip nav {
+    gap: 0.9rem;
   }
 }

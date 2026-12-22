@@ -1,46 +1,55 @@
 import "./index.css"
 import "./site.css"
 import { createRoot } from "react-dom/client"
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense, useEffect } from "react"
+import { Menu, SlidersHorizontal } from "lucide-react"
 import {
   BannaaProvider,
   useBannaa,
   themes,
   type Settings,
 } from "./components/bannaa"
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "./components/ui/popover"
 import { formatNumber } from "./lib/arabic"
+import { t, en, href, repo, themeNames } from "./site-tools"
 
 const pages = {
-  dashboard: [
-    "لوحة التحكم",
-    lazy(() =>
-      import("./components/dashboard").then((m) => ({ default: m.Dashboard }))
-    ),
-  ],
-  components: [
-    "المكوّنات",
-    lazy(() =>
-      import("./components-page").then((m) => ({ default: m.ComponentsPage }))
-    ),
-  ],
-  gallery: [
-    "التواريخ والرسوم",
-    lazy(() => import("./gallery").then((m) => ({ default: m.Gallery }))),
-  ],
-  blocks: [
-    "الشاشات",
-    lazy(() => import("./blocks").then((m) => ({ default: m.Blocks }))),
-  ],
+  home: [t("بنّاء", "Bannaa"), lazy(() => import("./home"))],
   generate: [
-    "التوليد",
+    t("التوليد", "Generate"),
     lazy(() =>
       import("./generate-page").then((m) => ({ default: m.GeneratePage }))
     ),
   ],
-  themes: ["صمّم سمتك", lazy(() => import("./theme-maker"))],
+  components: [
+    t("المكوّنات", "Components"),
+    lazy(() =>
+      import("./components-page").then((m) => ({ default: m.ComponentsPage }))
+    ),
+  ],
+  blocks: [
+    t("الشاشات", "Screens"),
+    lazy(() => import("./blocks").then((m) => ({ default: m.Blocks }))),
+  ],
+  dashboard: [
+    t("لوحة التحكم", "Dashboard"),
+    lazy(() =>
+      import("./components/dashboard").then((m) => ({ default: m.Dashboard }))
+    ),
+  ],
+  themes: [t("صمّم سمتك", "Theme maker"), lazy(() => import("./theme-maker"))],
+  install: [t("التثبيت", "Install"), lazy(() => import("./install"))],
 } as const
-type Page = keyof typeof pages
-
+const names = Object.keys(pages) as (keyof typeof pages)[]
+const query = new URLSearchParams(location.search)
+const page = names.find((name) => query.has(name)) ?? "home"
+const Current = pages[page][1]
+if (en) query.delete("lang")
+else query.set("lang", "en")
 function Options<K extends keyof Settings>({
   name,
   label,
@@ -52,20 +61,17 @@ function Options<K extends keyof Settings>({
 }) {
   const prefs = useBannaa()
   const labels: Record<string, string> = {
-    bannaa: "بنّاء",
-    terminal: "طرفية",
-    diwan: "ديوان",
-    zellij: "زليج",
-    light: "فاتح",
-    dark: "داكن",
-    gregory: "ميلادي",
-    "islamic-umalqura": "هجري",
+    ...themeNames,
+    light: t("فاتح", "Light"),
+    dark: t("داكن", "Dark"),
+    gregory: t("ميلادي", "Gregorian"),
+    "islamic-umalqura": t("هجري", "Hijri"),
     latn: formatNumber(123),
     arab: formatNumber(123, "arab"),
   }
   return (
     <div role="group" aria-label={label}>
-      <span>{label}</span>
+      <strong>{label}</strong>
       {values.map((v) => (
         <button
           key={v}
@@ -79,86 +85,97 @@ function Options<K extends keyof Settings>({
   )
 }
 function Site() {
-  const query = new URLSearchParams(location.search)
-  const page =
-    (Object.keys(pages) as Page[]).find((name) => query.has(name)) ??
-    "dashboard"
-  const Current = pages[page][1]
-  const [copied, set] = useState("")
+  const { theme } = useBannaa()
+  useEffect(() => {
+    function language() {
+      document.documentElement.lang = t("ar", "en")
+      document.documentElement.dir = t("rtl", "ltr")
+      document.title =
+        pages[page][0] + " | " + t("واجهات عربية", "Arabic interfaces")
+    }
+    language()
+    addEventListener("hashchange", language)
+    return () => removeEventListener("hashchange", language)
+  }, [theme])
+  const links = names.map((name) => (
+    <a
+      key={name}
+      href={href(name === "home" ? "" : name) + "#" + theme}
+      aria-current={page === name ? "page" : undefined}
+    >
+      {pages[name][0]}
+    </a>
+  ))
+  const settings = t("إعدادات العرض", "Display settings")
   return (
     <>
       <header className="strip">
-        <nav aria-label="صفحات العرض">
-          {(Object.keys(pages) as Page[]).map((name) => (
-            <a
-              key={name}
-              href={name === "dashboard" ? "./" : "?" + name}
-              aria-current={page === name ? "page" : undefined}
-            >
-              {pages[name][0]}
-            </a>
-          ))}
-        </nav>
-        {page !== "themes" && (
-          <>
-            <Options name="theme" label="السمة" values={themes} />
-            <Options name="mode" label="المظهر" values={["light", "dark"]} />
-            <Options name="digits" label="الأرقام" values={["latn", "arab"]} />
+        <nav aria-label={t("صفحات العرض", "Pages")}>{links}</nav>
+        <Popover>
+          <PopoverTrigger className="mobile" aria-label={t("القائمة", "Menu")}>
+            <Menu size={18} />
+          </PopoverTrigger>
+          <PopoverContent
+            className="mobile-pages"
+            aria-label={t("القائمة", "Menu")}
+          >
+            {links}
+          </PopoverContent>
+        </Popover>
+        <a href={"?" + query + "#" + theme} lang={t("en", "ar")}>
+          {t("English", "العربية")}
+        </a>
+        <Popover>
+          <PopoverTrigger className="preferences" aria-label={settings}>
+            <SlidersHorizontal size={18} />
+          </PopoverTrigger>
+          <PopoverContent className="prefs" aria-label={settings} align="end">
+            {page !== "themes" && (
+              <>
+                <Options
+                  name="theme"
+                  label={t("السمة", "Theme")}
+                  values={themes}
+                />
+                <Options
+                  name="mode"
+                  label={t("المظهر", "Mode")}
+                  values={["light", "dark"]}
+                />
+              </>
+            )}
+            <Options
+              name="digits"
+              label={t("الأرقام", "Digits")}
+              values={["latn", "arab"]}
+            />
             <Options
               name="calendar"
-              label="التقويم"
+              label={t("التقويم", "Calendar")}
               values={["gregory", "islamic-umalqura"]}
             />
-          </>
-        )}
-        <a
-          href="#install"
-          onClick={(e) => {
-            e.preventDefault()
-            document.getElementById("install")?.scrollIntoView()
-          }}
-        >
-          التثبيت
-        </a>
+          </PopoverContent>
+        </Popover>
       </header>
       <Suspense fallback={null}>
-        <Current />
+        {page === "home" || page === "install" ? (
+          <Current />
+        ) : (
+          <div dir="rtl" lang="ar">
+            <Current />
+          </div>
+        )}
       </Suspense>
-      <footer className="grid gap-3 p-6" id="install">
-        <h2>التثبيت</h2>
-        {[
-          "start",
-          "dashboard",
-          "data-table",
-          "generate",
-          "login",
-          "settings",
-          "invoice",
-          "chat",
-          "states",
-          "arabic",
-          "chart-line",
-          "chart-bar",
-          ...themes.map((v) => "theme-" + v),
-        ].map((item) => {
-          const cmd = "npx shadcn@latest add moeghashim/bannaa-ui/" + item
-          return (
-            <div key={item} className="flex flex-wrap items-center gap-3">
-              <button
-                className="rounded border border-input px-3"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(cmd)
-                  set(item)
-                }}
-              >
-                {copied === item ? "تم النسخ" : "نسخ"}
-              </button>
-              <bdi dir="ltr" className="font-mono text-sm break-all">
-                {cmd}
-              </bdi>
-            </div>
-          )
-        })}
+      <footer className="end">
+        <a href={repo}>
+          <bdi>GitHub</bdi>
+        </a>
+        <a href="./llms.txt">
+          <bdi>llms.txt</bdi>
+        </a>
+        <a href={repo + "/blob/main/CREDITS.md"}>
+          {t("المصادر والتراخيص", "Credits and licences")}
+        </a>
       </footer>
     </>
   )

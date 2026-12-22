@@ -13,9 +13,9 @@ Bannaa UI stands on other people's work. Every dependency, adapted source file a
 | Tailwind CSS, @tailwindcss/vite and tw-animate-css | Styles | MIT |
 | cn | Class names | MIT |
 | class-variance-authority | Variants | Apache 2.0 |
-| Lucide React | Icons | ISC and MIT for Feather-derived icons |
+| [Lucide React](https://lucide.dev/license) | Icons in the site, table, date picker, login, invoice, chat and state blocks | [ISC and MIT for Feather-derived icons](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
 
-The Vite starter, UI components under `src/components/ui`, base stylesheet and utilities come from shadcn/ui. The dashboard, fixtures and theme rules adapt this project's [design reference](design/dashboard.html). UI SDK includes both `@ui-sdk/core` and `@ui-sdk/react`.
+The Vite starter, base stylesheet and utilities come from shadcn/ui. The dashboard, fixtures and theme rules adapt this project's [design reference](design/dashboard.html). UI SDK includes both `@ui-sdk/core` and `@ui-sdk/react`.
 
 ## Development tools
 
@@ -26,7 +26,7 @@ Licences checked against installed package metadata.
 - MPL 2.0 — @axe-core/playwright.
 - MIT — GitHub Actions checkout, setup-node, configure-pages, upload-pages-artifact and deploy-pages.
 
-## Component gallery
+## Component guide
 
 - [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT) supplies the unmodified RTL UI SDK Nova files under `src/components/ui`, the mobile and highlighted code hooks and the highlighter helper.
 - [@shadcn/react](https://www.npmjs.com/package/@shadcn/react) (MIT) powers the questionnaire and message scroller.
@@ -97,9 +97,10 @@ airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circl
 The MIT License (MIT) (for the icons listed above)
 
 Copyright (c) 2013-present Cole Bemis
+
 ## Data table
 
-The files under `src/components/data-table` except `labels.ts` adapt [Signalt’s record-table](https://github.com/Codehagen/Table/tree/12a58460d7e92ca4d24a2838cd3c47f9ff9297b6/registry/record-table). The entry point is renamed to `index.tsx`. Icons come from [Lucide](https://lucide.dev/license) (ISC and MIT).
+The files under `src/components/data-table` except `labels.ts` adapt [Signalt’s record-table by Codehagen](https://github.com/Codehagen/Table/tree/12a58460d7e92ca4d24a2838cd3c47f9ff9297b6/registry/record-table). The entry point is renamed to `index.tsx`.
 
 MIT License
 
@@ -122,10 +123,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-The login, invoice, chat and state blocks use [Lucide](https://lucide.dev/) icons through `lucide-react` ([ISC and MIT licences](https://github.com/lucide-icons/lucide/blob/main/LICENSE)).
+
 ## Theme maker
 
 [Culori](https://github.com/Evercoder/culori) and [its TypeScript definitions](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/culori) provide OKLCH conversion, gamut mapping and luminance calculations (MIT). Generated themes reuse the Fontsource families above.
+
 ## Screen generation
 
 - [Zod](https://zod.dev) (MIT) provides runtime validation, type inference and JSON Schema export.
@@ -133,8 +135,6 @@ The login, invoice, chat and state blocks use [Lucide](https://lucide.dev/) icon
 - [json-render](https://json-render.dev/docs) informed the catalogue design. The optional server example uses the [AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data) API. Neither is a runtime dependency.
 
 ## Hijri dates
-
-The picker uses [Lucide](https://lucide.dev/license) icons (ISC).
 
 - The embedded month lengths come from [HijriDate 2.3.0](https://github.com/dralshehri/hijridate/blob/v2.3.0/src/hijridate/ummalqura.py) by Mohammed Alshehri (MIT). Its [source notes](https://hijridate.readthedocs.io/en/stable/benchmarking.html) cover KFUPM, the comparative calendar books and [KACST](https://www.ummulqura.org.sa/en).
 - The generator verifies every month boundary against [R.H. van Gent’s Utrecht University converter](https://webspace.science.uu.nl/~gent0113/islam/ummalqura_converter.htm).

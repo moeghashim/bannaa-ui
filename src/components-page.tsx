@@ -1,3 +1,4 @@
+import { BannaaExamples, bannaaResults } from "./bannaa-examples"
 import { useState } from "react"
 import { examples } from "./component-examples"
 import source from "./component-examples.tsx?raw"
@@ -61,7 +62,10 @@ function Copy({ value, label }: { value: string; label: string }) {
 }
 export function ComponentsPage() {
   const { digits } = useBannaa()
-  const [query, set] = useState("")
+  const [query, set] = useState(
+    new URLSearchParams(location.search).has("dates") ? "بنّاء" : ""
+  )
+  const own = bannaaResults(query)
   const results = examples.filter(({ title, id, group }) =>
     arabicFilter({ label: title, keywords: [id, group] }, query)
   )
@@ -71,7 +75,7 @@ export function ComponentsPage() {
         <h1 className="text-3xl font-bold">
           دليل المكوّنات{" "}
           <span className="text-muted-foreground" aria-live="polite">
-            {formatNumber(results.length, digits)}
+            {formatNumber(results.length + own.length, digits)}
           </span>
         </h1>
         <Input
@@ -86,7 +90,8 @@ export function ComponentsPage() {
       <p className="text-muted-foreground">
         تفترض الأمثلة إعداد بنّاء وتفعيل اتجاه الكتابة من اليمين إلى اليسار.
       </p>
-      {!results.length && <p>لا توجد نتائج</p>}
+      {own.length > 0 && <BannaaExamples ids={own} />}
+      {!own.length && !results.length && <p>لا توجد نتائج</p>}
       {Array.from(new Set(results.map((r) => r.group))).map((group) => (
         <section key={group}>
           <h2 className="mb-4 text-xl font-bold">{group}</h2>

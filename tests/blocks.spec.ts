@@ -67,7 +67,9 @@ test("settings validates profile, changes preferences and confirms deletion", as
 test("invoice totals, digits and print", async ({ page }) => {
   const root = page.locator('[data-block="invoice"]')
   await expect(root).toContainText("2,032.63")
-  await page.locator("header").getByText("١٢٣").press("Enter")
+  await page.locator(".preferences").press("Enter")
+  await page.locator(".prefs").getByText("١٢٣").press("Enter")
+  await page.keyboard.press("Escape")
   await expect(root).toContainText("٢٬٠٣٢٫٦٣")
   await page.evaluate(() => {
     window.print = () => (document.body.dataset.printed = "yes")
