@@ -109,7 +109,10 @@ export function Products({
           {
             id: "price",
             bulkEditable: true,
-            validateBulk: (v) => validProductValue("price", v),
+            validateBulk: (v) =>
+              validProductValue("price", v)
+                ? undefined
+                : t("أدخل سعرًا لا يقل عن صفر"),
             header: t("السعر (ر.س)"),
             type: "currency",
             accessor: (p) => p.price,
@@ -123,7 +126,10 @@ export function Products({
           {
             id: "stock",
             bulkEditable: true,
-            validateBulk: (v) => validProductValue("stock", v),
+            validateBulk: (v) =>
+              validProductValue("stock", v)
+                ? undefined
+                : `${t("أدخل عددًا صحيحًا بين")} ${formatNumber(0, digits)} ${t("و")}${formatNumber(100, digits)}`,
             header: t("المخزون المتبقي"),
             type: "number",
             accessor: (p) => p.stock,

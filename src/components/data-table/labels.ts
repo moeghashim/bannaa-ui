@@ -19,7 +19,7 @@ export const arabicLabels = {
   edit: "تعديل",
   deselect: "إلغاء التحديد",
   applyTo: "تطبيق على",
-  selected: "المحدد",
+  selected: "تم تحديد",
   rowsZero: "لا صفوف",
   rowsOne: "صف واحد",
   rowsTwo: "صفين",

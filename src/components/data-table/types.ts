@@ -68,7 +68,8 @@ export type RecordColumn<T> = {
   editable?: boolean
   filterable?: boolean
   bulkEditable?: boolean
-  validateBulk?: (value: string) => boolean
+  /** Returns the error to show when a bulk value is not allowed. */
+  validateBulk?: (value: string) => string | undefined
   aggregate?: Aggregate
   /** Options for tag and person columns; gives a searchable picker when editing. */
   options?: ColumnOption[]

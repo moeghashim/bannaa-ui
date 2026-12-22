@@ -297,6 +297,21 @@ export function Dashboard({
                   </p>
                 )}
               </div>
+              {/* In the heading, so an edit does not move the table. */}
+              <div role="status" className="ms-auto flex items-center gap-2">
+                {store.undo && (
+                  <>
+                    {t("تم التعديل")}
+                    <Button
+                      className="b s"
+                      variant="outline"
+                      onClick={store.undo}
+                    >
+                      {t("تراجع")}
+                    </Button>
+                  </>
+                )}
+              </div>
               {(page === "home" || page === "reports") && (
                 <div className="seg">
                   {[7, 30].map((p) => (
@@ -312,14 +327,6 @@ export function Dashboard({
                 </div>
               )}
             </div>
-            {store.undo && (
-              <div role="status" className="flex items-center gap-2">
-                {t("تم التعديل")}
-                <Button className="b s" variant="outline" onClick={store.undo}>
-                  {t("تراجع")}
-                </Button>
-              </div>
-            )}
             {(page === "home" || page === "reports") && (
               <Overview
                 page={page}

@@ -80,7 +80,7 @@ The `data-table` registry item exports `DataTable`, `RecordColumn<T>` and `Table
 
 The filter button lists columns alongside any `DataTable.Toolbar` content. Use `filterable: false` to exclude a column or `filterBar={false}` to hide the button. Active filters remain editable. Date filters use the provider’s calendar and digits. They compare the written day of an ISO string or the UTC day of a millisecond timestamp.
 
-Set `bulkEditable: true` independently of inline editing. Handle `onBulkEdit(rowIds, columnId, value)` for selected rows matching the current search and filters. Values are strings (normalized numbers or ISO dates where applicable) or booleans. Use `validateBulk` for additional numeric constraints and `bulkActions(rowIds, clear)` for custom actions. Call `clear()` after the action.
+Set `bulkEditable: true` independently of inline editing. Handle `onBulkEdit(rowIds, columnId, value)` for selected rows matching the current search and filters. Values are strings (normalized numbers or ISO dates where applicable) or booleans. Return an error message from `validateBulk(value)` to reject a value. Use `bulkActions(rowIds, clear)` for custom actions. Call `clear()` after the action.
 
 Use the column menu to sort, filter or hide a column. Drag its handle or press Space, use the arrows and press Space again. Select rows by dragging across checkboxes. Choose a calculation in the footer. For editing, set `editable` on a column and update your data in `onCellCommit(rowId, columnId, value)`. Numeric edits return normalized decimal strings. Boolean edits return booleans.
 

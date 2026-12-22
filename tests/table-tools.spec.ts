@@ -69,19 +69,26 @@ test("Umm al-Qura date chips follow the provider", async ({ page }) => {
 test("bulk stock validates and undo restores each row", async ({ page }) => {
   await page.goto("./?dashboard=products")
   const checks = page.locator("tbody .rec-check")
+  const { y } = (await checks.first().boundingBox())!
   await checks.first().click()
   await checks.nth(1).click()
   await choose(page, "تعديل", "المخزون")
   await accessible(page, ".rec-filter-pop")
-  for (const value of ["", "invalid", "-1", "101"]) {
+  for (const [value, error] of [
+    ["", "رقمًا صالحًا"],
+    ["invalid", "رقمًا صالحًا"],
+    ["-1", "بين 0 و100"],
+    ["101", "بين 0 و100"],
+  ]) {
     await page.locator(".rec-filter-input").fill(value)
     await page.locator(".rec-filter-apply").click()
-    await expect(page.locator(".rec-field-error")).toBeVisible()
+    await expect(page.locator(".rec-field-error")).toContainText(error)
   }
   await page.locator(".rec-filter-input").fill("٤٢")
   await page.locator(".rec-filter-apply").click()
   const cells = page.locator("td[data-col=stock] .rec-cell")
   await expect(cells).toHaveText(["42", "42", "71", /9/])
+  expect((await checks.first().boundingBox())!.y).toBe(y)
   await page.getByRole("button", { name: "تراجع" }).click()
   await expect(cells).toHaveText(["64", "38", "71", /9/])
   await checks.first().click()

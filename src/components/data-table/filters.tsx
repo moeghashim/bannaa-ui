@@ -97,10 +97,13 @@ export function FilterEditor<T>({
   const valueLabel = bulk ? column.header : column.header + " " + l[op]
   const missing =
     needsValue && (column.options || column.type === "date") && !value
-  const invalid =
-    needsValue &&
-    (normalized === null ||
-      (bulk && column.validateBulk?.(normalized) === false))
+  const problem =
+    normalized === null
+      ? l.invalid
+      : bulk
+        ? column.validateBulk?.(normalized)
+        : undefined
+  const invalid = needsValue && !!problem
   const showError = checked && invalid
   return (
     <form
@@ -218,7 +221,7 @@ export function FilterEditor<T>({
             />
             {showError && (
               <FieldError match className="rec-field-error">
-                {l.invalid}
+                {problem}
               </FieldError>
             )}
           </Field>
