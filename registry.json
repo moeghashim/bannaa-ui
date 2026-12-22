@@ -117,13 +117,14 @@
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "chart",
+        "card",
         "button"
       ],
       "files": [
         {
-          "path": "src/components/sales-chart.tsx",
+          "path": "src/components/chart-base.tsx",
           "type": "registry:file",
-          "target": "@components/sales-chart.tsx"
+          "target": "@components/chart-base.tsx"
         }
       ]
     },

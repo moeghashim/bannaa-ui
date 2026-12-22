@@ -87,13 +87,13 @@
   --sh: none;
 }
 @scope ([data-theme=terminal]) to ([data-theme]) {
-  :scope [data-slot="dashboard"] .pn:not(.kp) {
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]):not(.kp) {
     padding-top: 24px;
   }
   :scope [data-slot="dashboard"] .tb {
     overflow: visible;
   }
-  :scope [data-slot="dashboard"] .pn h2 {
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]) h2 {
     position: absolute;
     top: -13px;
     inset-inline-start: 12px;

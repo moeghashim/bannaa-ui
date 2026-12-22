@@ -1,4 +1,5 @@
 "use client"
+import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -144,6 +145,7 @@ export function Orders({
               >
                 <button
                   className="th"
+                  data-on={sort === k ? "" : undefined}
                   onClick={() => {
                     direction(sort === k ? -dir : 1)
                     setSort(k)
@@ -151,9 +153,15 @@ export function Orders({
                   }}
                 >
                   {t(columns[k])}
-                  <span aria-hidden>
-                    {sort === k ? (dir === 1 ? "↑" : "↓") : "↕"}
-                  </span>
+                  {sort === k ? (
+                    dir === 1 ? (
+                      <ArrowUp />
+                    ) : (
+                      <ArrowDown />
+                    )
+                  ) : (
+                    <ArrowUpDown />
+                  )}
                 </button>
               </TableHead>
             ))}

@@ -94,6 +94,10 @@
     display: grid;
     gap: 3px;
   }
+  .nav button {
+    height: auto;
+    justify-content: start;
+  }
   .nav button,
   .me {
     display: flex;
@@ -356,25 +360,6 @@
     min-width: 0;
   }
   /* chart */
-  .lgd {
-    display: flex;
-    gap: 16px;
-    font-size: 13px;
-    color: var(--mu);
-  }
-  .lgd span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .lgd i {
-    width: 16px;
-    height: 2px;
-    background: var(--c1);
-  }
-  .lgd i.pv {
-    background: var(--c2);
-  }
   .cht {
     max-height: 250px;
     overflow: auto;
@@ -765,10 +750,6 @@
   }
   .main {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .nav button {
-    height: auto;
-    justify-content: start;
   }
   .app {
     container-type: inline-size;

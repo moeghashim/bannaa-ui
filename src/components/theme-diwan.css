@@ -100,7 +100,7 @@
     border-block-end: 3px double var(--tx);
     padding-block-end: 14px;
   }
-  :scope [data-slot="dashboard"] .pn {
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]) {
     border-width: 0;
     border-block-start: 1px solid var(--tx);
     border-radius: 0;
@@ -145,6 +145,7 @@
     border-color: transparent;
   }
   [data-slot="card"] {
+    border-width: 0;
     box-shadow: none;
     border-block-start: 1px solid var(--tx);
     border-radius: 0;

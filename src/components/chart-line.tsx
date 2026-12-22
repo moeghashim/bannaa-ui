@@ -1,5 +1,5 @@
 "use client"
-import { SalesChart, type ChartProps } from "./sales-chart"
+import { ChartBase, type ChartProps } from "./chart-base"
 export function ChartLine(props: ChartProps) {
-  return <SalesChart {...props} bar={false} />
+  return <ChartBase {...props} bar={false} />
 }

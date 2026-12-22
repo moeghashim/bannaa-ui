@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react"
 import {
   Store,
+  ArrowUp,
+  ArrowDown,
   Home,
   ShoppingCart,
   Package,
@@ -321,7 +323,11 @@ export function Dashboard({
                       </dd>
                       <dd className={"dl " + (change >= 0 ? "up" : "dn")}>
                         <b>
-                          {change >= 0 ? "↑" : "↓"}{" "}
+                          {change >= 0 ? (
+                            <ArrowUp aria-label={t("ارتفاع")} />
+                          ) : (
+                            <ArrowDown aria-label={t("انخفاض")} />
+                          )}
                           {formatNumber(Math.abs(change), digits, {
                             style: "percent",
                             maximumFractionDigits: 1,
@@ -336,6 +342,7 @@ export function Dashboard({
             </dl>
             <div className="r2" id="reports">
               <ChartLine
+                title={t("المبيعات اليومية")}
                 data={current
                   .map((d, i) => ({
                     label: formatDate(
@@ -351,7 +358,6 @@ export function Dashboard({
                   }))
                   .reverse()}
                 labels={{
-                  title: t("المبيعات اليومية"),
                   table: t("عرض كجدول"),
                   plot: t("عرض الرسم"),
                   category: t("اليوم"),

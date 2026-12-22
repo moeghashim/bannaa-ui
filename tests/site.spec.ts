@@ -36,6 +36,24 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
         await page.setViewportSize({ width, height: 920 })
         await audit(page)
       }
+      const items = await page.locator("nav button").evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const rect = button.getBoundingClientRect()
+          const icon = button.querySelector("svg")!.getBoundingClientRect()
+          return {
+            start: rect.x,
+            end: rect.x + rect.width,
+            width: rect.width,
+            offset: Math.abs(icon.x + icon.width / 2 - rect.x - rect.width / 2),
+          }
+        })
+      )
+      expect(items.length).toBeGreaterThan(1)
+      items.forEach((item, i) => {
+        expect(item.width).toBe(items[0].width)
+        expect(item.offset).toBeLessThan(1)
+        if (i) expect(item.end).toBeLessThanOrEqual(items[i - 1].start)
+      })
       const search = page.getByRole("searchbox")
       await search.fill("احمد")
       await expect(page.locator("tbody")).toContainText("أحمد")
@@ -72,6 +90,10 @@ test("time axes, digit and calendar persistence", async ({ page }) => {
   await page.goto("./?gallery")
   await page.getByRole("button", { name: "١٢٣" }).click()
   await page.getByRole("button", { name: "هجري" }).click()
+  const bars = page.locator(".recharts-bar-rectangle path")
+  await expect(bars).toHaveCount(8)
+  for (const bar of await bars.all())
+    expect((await bar.boundingBox())!.width).toBeLessThanOrEqual(24)
   for (const rtl of [false, true]) {
     if (rtl)
       await page.getByRole("button", { name: "بدء الرسم من اليمين" }).click()

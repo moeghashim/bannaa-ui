@@ -89,7 +89,7 @@
   --sh: 0 12px 34px rgb(13 24 69/0.2);
 }
 @scope ([data-theme=zellij]) to ([data-theme]) {
-  :scope [data-slot="dashboard"] .pn {
+  :scope [data-slot="dashboard"] :is(.pn, [data-chart-panel]) {
     border-color: transparent;
   }
   :scope [data-slot="dashboard"] .kp {
@@ -112,6 +112,7 @@
     :is(dt, small, .dl, .dl b) {
     color: inherit;
   }
+  [data-chart-panel] button,
   :scope [data-slot="dashboard"] .b,
   :scope [data-slot="dashboard"] .in,
   :scope [data-slot="dashboard"] .seg,

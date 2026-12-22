@@ -10,24 +10,27 @@ import {
   YAxis,
 } from "recharts"
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { formatNumber, type Digits } from "@/lib/arabic"
 import { useBannaa } from "@/components/bannaa"
 export type ChartProps = {
+  title?: string
   data: { label: string; current: number; previous?: number }[]
   timeDirection?: "rtl" | "ltr"
   digits?: Digits
   labels?: Partial<typeof text>
 }
 const text = {
-  title: "المبيعات اليومية",
+  title: "الرسم البياني",
   current: "الفترة الحالية",
   previous: "الفترة السابقة",
   table: "عرض كجدول",
   plot: "عرض الرسم",
-  category: "اليوم",
+  category: "الفئة",
 }
-export function SalesChart({
+export function ChartBase({
+  title,
   data,
   timeDirection = "ltr",
   digits,
@@ -36,7 +39,7 @@ export function SalesChart({
 }: ChartProps & { bar: boolean }) {
   const prefs = useBannaa()
   const [table, setTable] = useState(false)
-  const t = { ...text, ...labels }
+  const t = { ...text, ...labels, title: title ?? labels?.title ?? text.title }
   const n = (x: number) => formatNumber(x, digits ?? prefs.digits)
   const rtl = timeDirection === "rtl"
   const keys: ("current" | "previous")[] = data.some((d) => d.previous != null)
@@ -44,14 +47,20 @@ export function SalesChart({
     : ["current"]
   const color = { current: "var(--chart-1)", previous: "var(--chart-2)" }
   return (
-    <section dir="rtl" className="pn min-w-0">
-      <div className="ph mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2>{t.title}</h2>
-        <div className="lgd flex gap-4 text-sm">
+    <Card
+      data-chart-panel=""
+      dir="rtl"
+      className="relative min-w-0 gap-0 rounded-[var(--r,var(--radius))] border bg-card p-[18px] ring-0"
+    >
+      <div className="mb-[14px] flex flex-wrap items-center justify-between gap-x-[14px] gap-y-2">
+        <h2 data-slot="card-title" className="text-[17px] font-bold">
+          {t.title}
+        </h2>
+        <div className="flex flex-wrap gap-4 text-[13px] text-muted-foreground">
           {keys.map((k) => (
-            <span key={k}>
+            <span className="flex items-center gap-[7px]" key={k}>
               <i
-                className="me-1 inline-block h-1 w-4"
+                className="inline-block h-0.5 w-4"
                 style={{ background: color[k] }}
               />
               {t[k]}
@@ -60,7 +69,7 @@ export function SalesChart({
         </div>
         <Button
           variant="outline"
-          className="b s"
+          className="h-8 rounded-[var(--rs,var(--radius))] border-input bg-card px-[11px] text-[13px] font-semibold"
           onClick={() => setTable(!table)}
         >
           {table ? t.plot : t.table}
@@ -73,7 +82,10 @@ export function SalesChart({
           role="region"
           aria-label={t.title}
         >
-          <table className="w-full text-start" aria-label={t.title}>
+          <table
+            className="w-full text-start [&_td]:py-2 [&_th]:text-start [&_tr]:border-b"
+            aria-label={t.title}
+          >
             <thead>
               <tr>
                 <th>{t.category}</th>
@@ -154,6 +166,8 @@ export function SalesChart({
                 <Bar
                   key={k}
                   dataKey={k}
+                  maxBarSize={24}
+                  radius={[4, 4, 0, 0]}
                   fill={color[k]}
                   isAnimationActive={false}
                 />
@@ -182,6 +196,6 @@ export function SalesChart({
           </ComposedChart>
         </ChartContainer>
       )}
-    </section>
+    </Card>
   )
 }

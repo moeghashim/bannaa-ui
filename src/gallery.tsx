@@ -116,8 +116,16 @@ export function Gallery() {
       <Button variant="outline" aria-pressed={rtl} onClick={() => set(!rtl)}>
         بدء الرسم من اليمين
       </Button>
-      <ChartBar data={data} timeDirection={direction} />
-      <ChartLine data={data} timeDirection={direction} />
+      <ChartBar
+        title="الطلبات حسب اليوم"
+        data={data}
+        timeDirection={direction}
+      />
+      <ChartLine
+        title="الطلبات حسب اليوم"
+        data={data}
+        timeDirection={direction}
+      />
     </main>
   )
 }
