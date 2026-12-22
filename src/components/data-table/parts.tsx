@@ -23,7 +23,6 @@ SOFTWARE.
 */
 "use client"
 
-import { parseNumber } from "@/lib/arabic"
 import { useLabels } from "./labels"
 
 /* Small parts of DataTable: icon, default cell, checkbox and cell editing. */
@@ -37,7 +36,7 @@ import { useEffect, useRef, useState } from "react"
 import { prefersTouch, quietInput } from "./hooks"
 
 import { DomainChip, PersonChip, TagPill } from "./cells"
-import { cx, inputPropsFor, isEmpty } from "./logic"
+import { normalizedNumber, cx, inputPropsFor, isEmpty } from "./logic"
 import type { IconT, InputKind, RecordColumn } from "./types"
 
 export function Icon({
@@ -157,13 +156,13 @@ export function TextEditor({
   const finish = (val: string | null, move?: 1 | -1 | "blur") => {
     if (done.current) return
     if (numeric && val?.trim()) {
-      const n = parseNumber(val)
-      if (!Number.isFinite(n)) {
+      const n = normalizedNumber(val)
+      if (n === null) {
         ref.current?.setCustomValidity(l.invalid)
         ref.current?.reportValidity()
         return
       }
-      val = String(n)
+      val = n
     }
     done.current = true
     onDone(val, move)

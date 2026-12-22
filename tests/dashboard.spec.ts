@@ -66,7 +66,7 @@ test("attention, completion, stock and profile", async ({ page }) => {
   await page.getByText("عرض المخزون").click()
   await expect(page.locator("tbody tr")).toHaveCount(1)
   await page.getByRole("button", { name: /إضافة/ }).click()
-  await page.getByRole("button", { name: "مخزون منخفض" }).click()
+  await page.getByRole("button", { name: /^الكل / }).click()
   await expect(
     page.locator("tbody tr").filter({ hasText: "زعفران" })
   ).toContainText("29")

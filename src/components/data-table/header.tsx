@@ -154,10 +154,12 @@ export function HeaderCell<T>({
                   {l.clearSort}
                 </MenuItem>
               )}
-              <MenuItem value="filter" className="rec-item">
-                <Icon icon={ListFilterIcon} className="rec-item-icon" />
-                {l.filter}
-              </MenuItem>
+              {c.filterable !== false && (
+                <MenuItem value="filter" className="rec-item">
+                  <Icon icon={ListFilterIcon} className="rec-item-icon" />
+                  {l.filter}
+                </MenuItem>
+              )}
             </MenuGroup>
             <MenuSeparator className="rec-sep" />
             <MenuItem

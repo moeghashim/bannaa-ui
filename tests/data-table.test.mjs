@@ -12,7 +12,7 @@ const hooks = registerHooks({
     return next(specifier, context)
   },
 })
-const { matches, aggregate, collator } =
+const { matches, normalizedNumber, aggregate, collator } =
   await import("../src/components/data-table/logic.ts")
 hooks.deregister()
 const column = { accessor: (x) => x, type: "number" }
@@ -41,3 +41,27 @@ for (const kind of ["min", "max"])
       kind === "min" ? "0" : "99"
     )
   })
+test("date filters preserve the written day and compare UTC timestamps", () => {
+  const date = { ...column, type: "date" }
+  const match = (row, operator) =>
+    matches(row, date, { operator, value: "2026-12-22" })
+  assert.ok(match("2026-12-22T00:15:00+03:00", "on"))
+  assert.ok(match(Date.UTC(2026, 11, 22, 23), "on"))
+  assert.ok(match("2026-12-21", "before"))
+  assert.ok(match(Date.UTC(2026, 11, 23), "after"))
+  assert.ok(!match(null, "before"))
+})
+test("normalized numbers stay readable by the filter", () => {
+  for (const [typed, value, plain] of [
+    ["٠٫٠٠٠٠٠٠١", 0.0000001, "0.0000001"],
+    ["1000000000000000000000", 1e21, "1000000000000000000000"],
+    ["-1,200.5", -1200.5, "-1200.5"],
+    ["0.1", 0.1, "0.1"],
+  ]) {
+    assert.equal(normalizedNumber(typed), plain)
+    const filter = { operator: "eq", value: normalizedNumber(typed) }
+    assert.ok(matches(value, column, filter))
+    assert.ok(!matches(7, column, filter))
+  }
+  assert.equal(normalizedNumber("1e5"), null)
+})

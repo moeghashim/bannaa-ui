@@ -66,7 +66,7 @@ test("filters stay independent after editing and removing", async ({
   await expect(chips).toHaveCount(2)
   await chips.first().locator(".rec-filter-x").click()
   await expect(chips).toHaveCount(1)
-  await expect(chips).toContainText("100")
+  await expect(chips).toContainText("١٠٠")
 })
 test("drag", async ({ page }) => {
   const grip = await page.getByLabel("نقل العمود الاسم").boundingBox()
@@ -200,10 +200,10 @@ test.describe("regression", () => {
       await page.getByText("إضافة", { exact: true }).click()
       await page.locator("thead .rec-check").click()
       await page.getByText(action, { exact: true }).click()
-      const count = await page.locator(".pg").innerText()
+      const count = await page.locator(".rec-bulk").innerText()
       await page.getByRole("button", { name: "تحديد كمكتمل" }).click()
       await expect(page.locator("output")).toHaveText("10")
-      expect(count).toContain("١")
+      expect(count).toContain("صف واحد")
     })
   test("removed selection", async ({ page }) => {
     await page.locator("tbody .rec-check").first().click()

@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { fold } from "@/lib/arabic"
-import { day, type Order } from "./orders-table"
+import { statuses, day, type Order } from "./orders-table"
 const days = Array.from({ length: 60 }, (_, a) => {
   const w = new Date(day(a)).getUTCDay(),
     wk = w === 5 ? 1.45 : w === 4 || w === 6 ? 1.22 : 1,
@@ -62,6 +62,16 @@ const catalog = [
   { id: 4, name: "زعفران", price: 42, sold: 91, stock: 9 },
 ]
 export const restockQuantity = 20
+export function validProductValue(column: string, value: string) {
+  const n = Number(value)
+  return (
+    !!value.trim() &&
+    Number.isFinite(n) &&
+    n >= 0 &&
+    (column === "price" ||
+      (column === "stock" && Number.isInteger(n) && n <= 100))
+  )
+}
 export const lowStock = (p: (typeof catalog)[number]) => p.stock < 15
 export const customerKey = (o: Order) => fold(o.name)
 export function useDashboardStore(period = 30) {
@@ -70,6 +80,13 @@ export function useDashboardStore(period = 30) {
   const [paid, setPaid] = useState(
     () => new Set(initial.filter((o) => o.st === "done").map((o) => o.id))
   )
+  const [undo, setUndo] = useState<() => void>()
+  function remember(restore: () => void) {
+    setUndo(() => () => {
+      restore()
+      setUndo(undefined)
+    })
+  }
   const customers = new Map<string, Order[]>()
   for (const order of orders) {
     const key = customerKey(order)
@@ -114,6 +131,7 @@ export function useDashboardStore(period = 30) {
       Math.round(amt * 100) <= 0
     )
       return false
+    setUndo(undefined)
     setOrders((rows) => [
       {
         name: name.trim(),
@@ -127,18 +145,80 @@ export function useDashboardStore(period = 30) {
     ])
     return true
   }
-  function completeOrders(ids: number[]) {
+  function editOrders(ids: string[], column: string, value: string | boolean) {
+    if (typeof value !== "string") return
+    const selected = new Set(ids.map(Number))
+    let patch: Partial<Order>
+    if (column === "st" && Object.hasOwn(statuses, value))
+      patch = { st: value as Order["st"] }
+    else if (column === "city" && value.trim()) patch = { city: value.trim() }
+    else return
+    remember(() => setOrders(orders))
     setOrders((rows) =>
-      rows.map((o) => (ids.includes(o.id) ? { ...o, st: "done" } : o))
+      rows.map((o) => (selected.has(o.id) ? { ...o, ...patch } : o))
     )
   }
-  function restock(id: number, quantity = restockQuantity) {
-    if (Number.isSafeInteger(quantity) && quantity > 0)
-      setProducts((rows) =>
-        rows.map((p) => (p.id === id ? { ...p, stock: p.stock + quantity } : p))
+  function completeOrders(ids: number[]) {
+    editOrders(ids.map(String), "st", "done")
+  }
+  function editCustomers(
+    ids: string[],
+    column: string,
+    value: string | boolean
+  ) {
+    if (column === "city")
+      editOrders(
+        orders
+          .filter((o) => ids.includes(customerKey(o)))
+          .map((o) => String(o.id)),
+        column,
+        value
       )
   }
+  function editProducts(
+    ids: string[],
+    column: string,
+    value: string | boolean
+  ) {
+    if (typeof value !== "string" || !validProductValue(column, value)) return
+    remember(() => setProducts(products))
+    setProducts((rows) =>
+      rows.map((p) =>
+        ids.includes(String(p.id)) ? { ...p, [column]: Number(value) } : p
+      )
+    )
+  }
+  function restock(id: number | string[], quantity = restockQuantity) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) return
+    const selected = new Set(Array.isArray(id) ? id.map(Number) : [id])
+    if (Array.isArray(id)) remember(() => setProducts(products))
+    else setUndo(undefined)
+    setProducts((rows) =>
+      rows.map((p) =>
+        selected.has(p.id)
+          ? { ...p, stock: Math.min(100, p.stock + quantity) }
+          : p
+      )
+    )
+  }
+  function editInvoices(
+    ids: string[],
+    column: string,
+    value: string | boolean
+  ) {
+    if (column !== "paid" || (value !== "paid" && value !== "unpaid")) return
+    remember(() => setPaid(paid))
+    setPaid((prev) => {
+      const next = new Set(prev)
+      for (const id of ids) {
+        if (value === "paid") next.add(Number(id))
+        else next.delete(Number(id))
+      }
+      return next
+    })
+  }
   function markPaid(id: number) {
+    setUndo(undefined)
     setPaid((prev) => new Set(prev).add(id))
   }
   return {
@@ -151,6 +231,11 @@ export function useDashboardStore(period = 30) {
     paid,
     createOrder,
     completeOrders,
+    undo,
+    editProducts,
+    editInvoices,
+    editOrders,
+    editCustomers,
     restock,
     markPaid,
   }

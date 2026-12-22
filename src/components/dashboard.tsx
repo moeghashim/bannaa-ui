@@ -297,6 +297,21 @@ export function Dashboard({
                   </p>
                 )}
               </div>
+              {/* In the heading, so an edit does not move the table. */}
+              <div role="status" className="ms-auto flex items-center gap-2">
+                {store.undo && (
+                  <>
+                    {t("تم التعديل")}
+                    <Button
+                      className="b s"
+                      variant="outline"
+                      onClick={store.undo}
+                    >
+                      {t("تراجع")}
+                    </Button>
+                  </>
+                )}
+              </div>
               {(page === "home" || page === "reports") && (
                 <div className="seg">
                   {[7, 30].map((p) => (
@@ -332,13 +347,13 @@ export function Dashboard({
             )}
             {page === "orders" && (
               <Orders
-                key={JSON.stringify([filter, query, orders.length])}
                 t={t}
                 rows={orders}
                 query={query}
                 filter={filter}
                 onFilter={setFilter}
                 complete={store.completeOrders}
+                onBulkEdit={store.editOrders}
               />
             )}
             {page === "products" && (

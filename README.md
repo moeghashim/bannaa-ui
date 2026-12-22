@@ -44,7 +44,7 @@ Set `<html lang="ar" dir="rtl">` and wrap your app in `BannaaProvider` from `@/c
 | --- | --- |
 | [Arabic search, dates, digits and plurals](https://moeghashim.github.io/bannaa-ui/) | [Arabic helpers](docs/guide.md#arabic-helpers-and-charts) |
 | [Components, charts and date picker](https://moeghashim.github.io/bannaa-ui/?components) | [Umm al-Qura coverage](docs/guide.md#hijri-dates) · [Component checks and limits](docs/component-status.md) |
-| [Store dashboard](https://moeghashim.github.io/bannaa-ui/?dashboard) with orders, products, customers, invoices, reports and settings | [Pages and links](docs/guide.md#dashboard-pages) · [Sortable, editable data table](docs/guide.md#data-table) |
+| [Store dashboard](https://moeghashim.github.io/bannaa-ui/?dashboard) with orders, products, customers, invoices, reports and settings | [Pages and links](docs/guide.md#dashboard-pages) · [Data table with filters and bulk editing](docs/guide.md#data-table) |
 | [Assistant that answers with charts, tables and forms](https://moeghashim.github.io/bannaa-ui/?dashboard=assistant) | [Connect your model](docs/guide.md#interactive-assistant) |
 | [Login, settings, invoice, chat and states](https://moeghashim.github.io/bannaa-ui/?blocks) | [Block APIs](docs/guide.md#arabic-screens) |
 

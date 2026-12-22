@@ -62,7 +62,9 @@ export function ReportTable({
           {
             id: "kind",
             header: headers[0],
-            type: "text",
+            type: "tag",
+            options: [{ value: t("يوم") }, { value: t("مدينة") }],
+            cell: (p) => p.kind,
             accessor: (p) => p.kind,
           },
           {

@@ -26,7 +26,13 @@ import { useLabels } from "./labels"
 
 /* Filter editing for one column. */
 
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
+import {
+  ListFilterIcon,
+  PencilIcon,
+  ChevronDownIcon,
+  XIcon,
+  CheckIcon,
+} from "lucide-react"
 import { Field, FieldError, FieldLabel } from "@ui-sdk/react/field"
 import { Input } from "@ui-sdk/react/input"
 import {
@@ -37,7 +43,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/react/select"
-import { useState } from "react"
+import { parseNumber } from "@/lib/arabic"
+import { DatePicker } from "@/components/date-picker"
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "@ui-sdk/react/menu"
+import { useRef, useState } from "react"
 
 import { quietInput } from "./hooks"
 
@@ -47,7 +56,8 @@ import {
   inputPropsFor,
   kindOf,
   operatorsFor,
-  parseNumber,
+  normalizedNumber,
+  isNum,
   valueless,
 } from "./logic"
 import { Icon } from "./parts"
@@ -58,14 +68,18 @@ export function FilterEditor<T>({
   initial,
   onApply,
   title,
+  titleId,
   submitLabel,
+  bulk = false,
 }: {
   column: RecordColumn<T>
   initial?: Pick<ColumnFilter, "operator" | "value">
   onApply: (op: FilterOperator, value: string) => void
+  titleId?: string
   /** The heading. Default: the column name. */
   title?: string
   submitLabel?: string
+  bulk?: boolean
 }) {
   const l = useLabels()
   const ops = operatorsFor(column.type)
@@ -77,11 +91,19 @@ export function FilterEditor<T>({
   // Validate late: first on blur/submit, then continuously once the error has shown.
   const [checked, setChecked] = useState(false)
   const needsValue = !valueless.has(op)
-  const numericOp = op === "gt" || op === "lt" || op === "eq"
-  const invalid =
-    needsValue &&
-    numericOp &&
-    (value.trim() === "" || Number.isNaN(parseNumber(value)))
+  const numericOp = isNum(column.type)
+  const normalized = numericOp ? normalizedNumber(value) : value
+  const boolean = column.type === "boolean"
+  const valueLabel = bulk ? column.header : column.header + " " + l[op]
+  const missing =
+    needsValue && (column.options || column.type === "date") && !value
+  const problem =
+    normalized === null
+      ? l.invalid
+      : bulk
+        ? column.validateBulk?.(normalized)
+        : undefined
+  const invalid = needsValue && !!problem
   const showError = checked && invalid
   return (
     <form
@@ -90,39 +112,71 @@ export function FilterEditor<T>({
       onSubmit={(e) => {
         e.preventDefault()
         setChecked(true)
-        if (invalid) return
-        onApply(op, value)
+        if (
+          invalid ||
+          missing ||
+          (e.currentTarget.querySelector("[aria-invalid=true]") &&
+            column.type === "date")
+        )
+          return
+        onApply(op, normalized ?? "")
       }}
     >
-      <span className="rec-label">{title ?? column.header}</span>
-      <Select value={op} onValueChange={(v) => v && setOp(v as FilterOperator)}>
-        <SelectTrigger
-          aria-label={`${l[op]} · ${l.operator} ${column.header}`}
-          className="rec-select"
-          data-autofocus={needsValue ? undefined : ""}
+      <span id={titleId} className="rec-label">
+        {title ?? column.header}
+      </span>
+      {(!bulk || boolean) && (
+        <Select
+          value={op}
+          onValueChange={(v) => v && setOp(v as FilterOperator)}
         >
-          <SelectValue>{l[op]}</SelectValue>
-          <Icon icon={ChevronDownIcon} size={12} />
-        </SelectTrigger>
-        <SelectContent className="rec-pop" sideOffset={2}>
-          {ops.map((o) => (
-            <SelectItem key={o} value={o} className="rec-item">
-              {l[o]}
-              <SelectItemIndicator className="rec-item-ind">
-                <Icon icon={CheckIcon} />
-              </SelectItemIndicator>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {needsValue &&
+          <SelectTrigger
+            aria-label={
+              bulk ? column.header : `${l[op]} · ${l.operator} ${column.header}`
+            }
+            className="rec-select"
+            data-autofocus={needsValue ? undefined : ""}
+          >
+            <SelectValue>{l[op]}</SelectValue>
+            <Icon icon={ChevronDownIcon} size={12} />
+          </SelectTrigger>
+          <SelectContent className="rec-pop" sideOffset={2}>
+            {ops.map((o) => (
+              <SelectItem key={o} value={o} className="rec-item">
+                {l[o]}
+                <SelectItemIndicator className="rec-item-ind">
+                  <Icon icon={CheckIcon} />
+                </SelectItemIndicator>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {needsValue && column.type === "date" ? (
+        <DatePicker
+          value={value || null}
+          onValueChange={setValue}
+          labels={{
+            date: column.header,
+            open: l.dateOpen,
+            today: l.dateToday,
+            previous: l.datePrevious,
+            next: l.dateNext,
+            gregory: l.dateGregorian,
+            "islamic-umalqura": l.dateHijri,
+            invalid: l.dateInvalid,
+            pattern: l.datePattern,
+          }}
+        />
+      ) : (
+        needsValue &&
         (column.options ? (
           <span className="rec-filter-pick">
             <button
               type="button"
               className="rec-select"
               data-autofocus=""
-              aria-label={`${l.value} ${column.header} ${l[op]}`}
+              aria-label={`${l.value} ${valueLabel}`}
               onClick={() => setPicking(true)}
             >
               {value ? (
@@ -150,7 +204,7 @@ export function FilterEditor<T>({
                 options={column.options}
                 value={value}
                 variant={column.type === "person" ? "person" : "tag"}
-                aria-label={`${l.value} ${column.header} ${l[op]}`}
+                aria-label={`${l.value} ${valueLabel}`}
                 onValueChange={(v) => {
                   setValue(v)
                   setPicking(false)
@@ -161,9 +215,7 @@ export function FilterEditor<T>({
           </span>
         ) : (
           <Field invalid={showError} className="rec-filter-field">
-            <FieldLabel className="sr-only">
-              {column.header} {l[op]}
-            </FieldLabel>
+            <FieldLabel className="sr-only">{valueLabel}</FieldLabel>
             <Input
               data-autofocus=""
               value={value}
@@ -179,12 +231,13 @@ export function FilterEditor<T>({
             />
             {showError && (
               <FieldError match className="rec-field-error">
-                {l.invalid}
+                {problem}
               </FieldError>
             )}
           </Field>
-        ))}
-      <button type="submit" className="rec-filter-apply">
+        ))
+      )}
+      <button type="submit" disabled={!!missing} className="rec-filter-apply">
         {submitLabel ?? l.apply}
       </button>
     </form>
@@ -196,11 +249,13 @@ export function FilterBar<T>({
   filters,
   columns,
   onEdit,
+  display,
   onRemove,
   onClear,
 }: {
   filters: ColumnFilter[]
   columns: RecordColumn<T>[]
+  display: (c: RecordColumn<T>, v: string | number) => string
   onEdit: (filter: ColumnFilter, anchor: HTMLElement) => void
   onRemove: (id: string) => void
   onClear: () => void
@@ -208,7 +263,7 @@ export function FilterBar<T>({
   const l = useLabels()
   if (!filters.length) return null
   return (
-    <fieldset className="rec-filterbar">
+    <fieldset className="rec-active">
       <legend className="sr-only">{l.active}</legend>
       {filters.map((f) => {
         const c = columns.find((x) => x.id === f.columnId)
@@ -225,8 +280,7 @@ export function FilterBar<T>({
               <span>{l[f.operator]}</span>
               {!valueless.has(f.operator) && (
                 <span className="rec-filter-val">
-                  {c.options?.find((o) => o.value === f.value)?.label ??
-                    (f.value || "…")}
+                  {display(c, isNum(c.type) ? parseNumber(f.value) : f.value)}
                 </span>
               )}
             </button>
@@ -245,5 +299,38 @@ export function FilterBar<T>({
         {l.reset}
       </button>
     </fieldset>
+  )
+}
+
+export function ColumnMenu<T>({
+  columns,
+  bulk = false,
+  onPick,
+}: {
+  columns: RecordColumn<T>[]
+  bulk?: boolean
+  onPick: (column: string, anchor: HTMLButtonElement) => void
+}) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const l = useLabels()
+  if (!columns.length) return null
+  return (
+    <Menu
+      onAction={(id) => {
+        if (ref.current) onPick(id, ref.current)
+      }}
+    >
+      <MenuTrigger ref={ref} className="rec-tool">
+        <Icon icon={bulk ? PencilIcon : ListFilterIcon} />
+        {bulk ? l.edit : l.filter}
+      </MenuTrigger>
+      <MenuContent className="rec-pop" align="start">
+        {columns.map((c) => (
+          <MenuItem key={c.id} value={c.id} className="rec-item">
+            {c.header}
+          </MenuItem>
+        ))}
+      </MenuContent>
+    </Menu>
   )
 }
