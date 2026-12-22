@@ -145,7 +145,11 @@ export function Assistant({
           {t.demo}
         </p>
       )}
-      <MessageScrollerProvider key={session} autoScroll scrollEdgeThreshold={4}>
+      <MessageScrollerProvider
+        key={session}
+        autoScroll={history.length > 0}
+        scrollEdgeThreshold={4}
+      >
         <MessageScroller>
           <MessageScrollerViewport aria-label={t.title}>
             <MessageScrollerContent
@@ -156,8 +160,8 @@ export function Assistant({
               className="p-2 wrap-anywhere"
             >
               {!history.length && (
-                <div className="m-auto max-w-md space-y-4 text-center">
-                  <h3 className="text-2xl font-bold">{t.intro}</h3>
+                <div className="m-auto max-w-md space-y-3 text-center">
+                  <h3 className="text-xl font-bold sm:text-2xl">{t.intro}</h3>
                   <p>{t.hint}</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {suggestions?.map((s) => (

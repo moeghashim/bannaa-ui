@@ -149,7 +149,11 @@
     gap: 22px;
     overflow-y: auto;
   }
-  .talk .top {
+  /* Hide the controls, not the bar. The new order dialog lives inside it. */
+  .talk :is(.top, .top .end) {
+    display: contents;
+  }
+  .talk :is(.srch, .end > button) {
     display: none;
   }
   .talk section[data-slot="assistant"] {
