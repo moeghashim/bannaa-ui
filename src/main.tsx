@@ -48,6 +48,7 @@ const names = Object.keys(pages) as (keyof typeof pages)[]
 const query = new URLSearchParams(location.search)
 const page = names.find((name) => query.has(name)) ?? "home"
 const Current = pages[page][1]
+const wide = page === "dashboard" ? " wide" : ""
 if (en) query.delete("lang")
 else query.set("lang", "en")
 function Options<K extends keyof Settings>({
@@ -109,7 +110,7 @@ function Site() {
   const settings = t("إعدادات العرض", "Display settings")
   return (
     <>
-      <header className="strip">
+      <header className={"strip" + wide}>
         <nav aria-label={t("صفحات العرض", "Pages")}>{links}</nav>
         <Popover>
           <PopoverTrigger className="mobile" aria-label={t("القائمة", "Menu")}>
@@ -166,7 +167,7 @@ function Site() {
           </div>
         )}
       </Suspense>
-      <footer className="end">
+      <footer className={"site-footer" + wide}>
         <a href={repo}>
           <bdi>GitHub</bdi>
         </a>

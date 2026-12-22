@@ -237,3 +237,25 @@ test("mobile navigation and theme maker preferences", async ({ page }) => {
   await expect(page.locator(".prefs")).toContainText("Digits")
   await expect(page.locator(".prefs")).toContainText("Calendar")
 })
+
+test("site styles leave the dashboard top bar intact", async ({ page }) => {
+  await page.setViewportSize({ width: 2000, height: 900 })
+  await page.goto("./?dashboard")
+  const box = async (selector: string) =>
+    (await page.locator(selector).boundingBox())!
+  const search = await box("[data-slot=dashboard] .srch")
+  const actions = await box("[data-slot=dashboard] .top .end")
+  const bar = await box("[data-slot=dashboard] .top")
+  expect(search.width).toBe(420)
+  expect(search.y + search.height / 2).toBeCloseTo(
+    actions.y + actions.height / 2,
+    0
+  )
+  expect(search.x + search.width).toBeCloseTo(bar.x + bar.width, 0)
+  expect(actions.x).toBeCloseTo(bar.x, 0)
+  const app = await box("[data-slot=dashboard]")
+  for (const selector of [".strip", ".site-footer"]) {
+    const edge = await box(selector)
+    expect([edge.x, edge.width]).toEqual([app.x, app.width])
+  }
+})
