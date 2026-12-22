@@ -24,6 +24,7 @@ Licences checked against installed package metadata.
 - MIT — Vite, @vitejs/plugin-react, ESLint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, Prettier, prettier-plugin-tailwindcss, @types/node, @types/react and @types/react-dom.
 - Apache 2.0 — TypeScript and Playwright Test.
 - MPL 2.0 — @axe-core/playwright.
+- MIT — [skills](https://github.com/vercel-labs/skills) by Vercel, the command that installs the Bannaa skill for coding agents.
 - MIT — GitHub Actions checkout, setup-node, configure-pages, upload-pages-artifact and deploy-pages.
 
 ## Component guide
