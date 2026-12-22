@@ -157,7 +157,9 @@ for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
             "aria-busy",
             "false"
           )
-        else await expect(page.locator("article")).toHaveCount(items.length)
+        else
+          // One entry per registry item, plus the new-project command.
+          await expect(page.locator("article")).toHaveCount(items.length + 1)
         for (const width of [390, 768, 1360]) {
           await page.setViewportSize({ width, height: 920 })
           await page.locator(".preferences").press("Enter")
