@@ -4,8 +4,11 @@ import { Button } from "./components/ui/button"
 
 export const en = new URLSearchParams(location.search).get("lang") === "en"
 export const t = (ar: string, english: string) => (en ? english : ar)
+// The site is served at both /bannaa-ui/ and /ui, where "./" would mean "/".
+const root = location.pathname
+export const llms = root.replace(/\/?$/, "/llms.txt")
 export const href = (page: string) =>
-  "./" + (page ? "?" + page : "") + (en ? (page ? "&" : "?") + "lang=en" : "")
+  root + (page ? "?" + page : "") + (en ? (page ? "&" : "?") + "lang=en" : "")
 export const repo = "https://github.com/moeghashim/bannaa-ui"
 export const command = (item: string) =>
   "npx shadcn@latest add moeghashim/bannaa-ui/" + item

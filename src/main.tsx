@@ -15,7 +15,7 @@ import {
   PopoverContent,
 } from "./components/ui/popover"
 import { formatNumber } from "./lib/arabic"
-import { t, en, href, repo, themeNames } from "./site-tools"
+import { t, en, href, repo, themeNames, llms } from "./site-tools"
 
 const pages = {
   home: [t("بنّاء", "Bannaa"), lazy(() => import("./home"))],
@@ -170,7 +170,7 @@ function Site() {
         <a href={repo}>
           <bdi>GitHub</bdi>
         </a>
-        <a href="./llms.txt">
+        <a href={llms}>
           <bdi>llms.txt</bdi>
         </a>
         <a href={repo + "/blob/main/CREDITS.md"}>

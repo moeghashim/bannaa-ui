@@ -775,7 +775,7 @@ function BreadcrumbDemo() {
     <Breadcrumb aria-label="مسار التنقّل">
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="./">الرئيسية</BreadcrumbLink>
+          <BreadcrumbLink href="?">الرئيسية</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
@@ -808,7 +808,7 @@ function NavigationMenuDemo() {
     <NavigationMenu aria-label="المتجر">
       <NavigationMenuList>
         <NavigationMenuItem>
-          <NavigationMenuLink href="./">الرئيسية</NavigationMenuLink>
+          <NavigationMenuLink href="?">الرئيسية</NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink href="?components">المعرض</NavigationMenuLink>
@@ -923,7 +923,7 @@ function PopoverDemo() {
 function HoverCardDemo() {
   return (
     <HoverCard>
-      <HoverCardTrigger href="./">بنّاء</HoverCardTrigger>
+      <HoverCardTrigger href="?">بنّاء</HoverCardTrigger>
       <HoverCardContent align="start">أدوات للواجهات العربيّة</HoverCardContent>
     </HoverCard>
   )
