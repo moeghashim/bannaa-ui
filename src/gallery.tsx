@@ -75,13 +75,19 @@ export function Gallery() {
             <SelectTrigger aria-label="المدينة">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent><SelectInput aria-label="بحث في المدن" className="w-full border-b p-2"/><SelectList>
-              {cities.map((c) => (
-                <SelectItem value={c} key={c}>
-                  {c}
-                </SelectItem>
-              ))}
-            </SelectList></SelectContent>
+            <SelectContent>
+              <SelectInput
+                aria-label="بحث في المدن"
+                className="w-full border-b p-2"
+              />
+              <SelectList>
+                {cities.map((c) => (
+                  <SelectItem value={c} key={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectList>
+            </SelectContent>
           </Select>
           <Label htmlFor="note">تعليمات التوصيل</Label>
           <Textarea id="note" />

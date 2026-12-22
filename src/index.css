@@ -4,10 +4,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
-@import "@/components/theme-bannaa.css";
-@import "@/components/theme-terminal.css";
-@import "@/components/theme-diwan.css";
-@import "@/components/theme-zellij.css";
+@import "./components/theme-bannaa.css";
+@import "./components/theme-terminal.css";
+@import "./components/theme-diwan.css";
+@import "./components/theme-zellij.css";
 
 @custom-variant dark (&:is(.dark *));
 

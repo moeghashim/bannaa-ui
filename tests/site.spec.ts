@@ -3,10 +3,16 @@ import { AxeBuilder } from "@axe-core/playwright"
 
 async function audit(page: Page) {
   await page.evaluate(() => document.fonts.ready)
-  expect(await page.evaluate(() => {
-    const style = getComputedStyle(document.documentElement)
-    return style.getPropertyValue("--background").trim() === style.getPropertyValue("--bg").trim() && !!style.getPropertyValue("--bg")
-  })).toBe(true)
+  expect(
+    await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement)
+      return (
+        style.getPropertyValue("--background").trim() ===
+          style.getPropertyValue("--bg").trim() &&
+        !!style.getPropertyValue("--bg")
+      )
+    })
+  ).toBe(true)
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(page.viewportSize()!.width)
