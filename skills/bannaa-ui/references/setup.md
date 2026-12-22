@@ -31,7 +31,7 @@ Needs React, Tailwind CSS 4 and shadcn with UI SDK and RTL. Run `npx shadcn@late
 
 ## Choose items
 
-Add an item with `npx shadcn@latest add moeghashim/bannaa-ui/<item>`, always with this full path. The current items are listed in https://moeghashim.github.io/bannaa-ui/llms.txt.
+Add an item with `npx shadcn@latest add moeghashim/bannaa-ui/<item>`, always with this full path. The current items are listed in https://www.bannaa.ai/ui/llms.txt.
 Use start for settings, arabic for standalone formatting, chart-line for trends, chart-bar for comparisons and data-table for tables with filters and bulk editing.
 Use existing shadcn components for individual controls.
 

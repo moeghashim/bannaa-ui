@@ -43,7 +43,7 @@ These have no project folder to read a skill from, so give them the links.
 
 ```text
 Build an Arabic RTL app with Bannaa UI. Read
-https://moeghashim.github.io/bannaa-ui/llms.txt
+https://www.bannaa.ai/ui/llms.txt
 and https://github.com/moeghashim/bannaa-ui/blob/main/skills/bannaa-ui/SKILL.md
 and follow them. Create a store dashboard in the Bannaa theme.
 ```
