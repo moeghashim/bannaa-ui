@@ -12,7 +12,7 @@ const guide = [
         `- [${item.name}](https://github.com/moeghashim/bannaa-ui/blob/main/${item.files[0].path}) — ${item.description || item.type}`
     )
     .join("\n"),
-  `[Full guide](${homepage}llms-full.txt)`,
+  `[Full guide](${homepage}/llms-full.txt)`,
 ].join("\n\n")
 const full = [
   guide,

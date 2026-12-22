@@ -63,7 +63,7 @@ For a custom theme, import its CSS and register the name alongside the built-ins
 
 ## Arabic component guide
 
-Open the [component guide](https://moeghashim.github.io/bannaa-ui/?components) to search in Arabic or English, try the live examples and copy install commands. The shadcn examples also include TSX. Examples assume an RTL UI SDK Nova project with Bannaa set up. [Component status](component-status.md) lists the checks and remaining issues, including the native form fallback and English mobile sidebar labels.
+Open the [component guide](https://www.bannaa.ai/ui?components) to search in Arabic or English, try the live examples and copy install commands. The shadcn examples also include TSX. Examples assume an RTL UI SDK Nova project with Bannaa set up. [Component status](component-status.md) lists the checks and remaining issues, including the native form fallback and English mobile sidebar labels.
 
 ## Arabic helpers and charts
 
@@ -88,7 +88,7 @@ The `orders-table` item accepts the dashboard’s existing order data and callba
 
 ## Arabic screens
 
-Open [the blocks gallery](https://moeghashim.github.io/bannaa-ui/?blocks) for working examples and install commands. Each block includes `start`. Render it inside `BannaaProvider` and pass your own data and handlers.
+Open [the blocks gallery](https://www.bannaa.ai/ui?blocks) for working examples and install commands. Each block includes `start`. Render it inside `BannaaProvider` and pass your own data and handlers.
 
 | Registry item | React API |
 | --- | --- |
@@ -143,7 +143,7 @@ The assistant validates completed screens and offers retry on errors. Allowlist 
 
 ## Make a theme
 
-Open [the theme maker](https://moeghashim.github.io/bannaa-ui/?themes) to preview the dashboard, share a palette or download a shadcn theme. Everything runs in your browser.
+Open [the theme maker](https://www.bannaa.ai/ui?themes) to preview the dashboard, share a palette or download a shadcn theme. Everything runs in your browser.
 
 From a checkout with dependencies installed and Node 22.18 or newer, run
 
@@ -176,7 +176,7 @@ The result includes `css`, the registry `item`, normalized `options` and `light`
 
 ## Generate Arabic screens
 
-Open [the playground](https://moeghashim.github.io/bannaa-ui/?generate) to replay four recorded examples, edit JSON live, or copy a prompt for your agent. The site makes no model calls.
+Open [the playground](https://www.bannaa.ai/ui?generate) to replay four recorded examples, edit JSON live, or copy a prompt for your agent. The site makes no model calls.
 
 After these files reach main, run either command in your project. Both were tested with local sources before publication.
 
@@ -228,7 +228,7 @@ export async function generateScreen(prompt: string) {
 }
 ```
 
-See [setup for each coding agent](agents.md), including MCP. Dev and production builds generate [llms.txt](https://moeghashim.github.io/bannaa-ui/llms.txt) and [llms-full.txt](https://moeghashim.github.io/bannaa-ui/llms-full.txt) from the registry.
+See [setup for each coding agent](agents.md), including MCP. Dev and production builds generate [llms.txt](https://www.bannaa.ai/ui/llms.txt) and [llms-full.txt](https://www.bannaa.ai/ui/llms-full.txt) from the registry.
 
 ## Hijri dates
 

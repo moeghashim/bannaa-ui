@@ -25,7 +25,7 @@ const agent =
     "أنشئ واجهة عربية من اليمين إلى اليسار. اقرأ",
     "Build an Arabic RTL interface. Read"
   ) +
-  " https://moeghashim.github.io/bannaa-ui/llms.txt " +
+  " https://www.bannaa.ai/ui/llms.txt " +
   t("واتّبع", "and follow") +
   " " +
   repo +
