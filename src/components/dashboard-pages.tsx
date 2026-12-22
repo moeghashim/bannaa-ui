@@ -14,7 +14,7 @@ import {
   type DashboardStore,
 } from "./dashboard-store"
 
-function translated(labels: Record<string, string>, t: Translate) {
+export function translated(labels: Record<string, string>, t: Translate) {
   return Object.fromEntries(
     Object.entries(labels).map(([key, value]) => [key, t(value)])
   )

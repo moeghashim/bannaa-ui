@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client"
 import "@/index.css"
 import { BannaaProvider } from "@/components/bannaa"
+import { Dashboard } from "@/components/dashboard"
 import { Assistant, type AssistantProps } from "@/components/assistant"
 import {
   createStoreResponder,
@@ -55,33 +56,41 @@ const respond: AssistantProps["respond"] = async function* (history, signal) {
       window.addEventListener("finish", () => resolve(), { once: true, signal })
     )
 }
+const translated = location.search === "?translated"
 createRoot(document.getElementById("root")!).render(
   <BannaaProvider>
-    <Assistant
-      respond={Object.assign(respond, { demo: true })}
-      suggestions={[
-        "كيف المبيعات؟",
-        "المبيعات حسب المدينة",
-        "الطلبات المتأخرة",
-        "المخزون",
-        "أضف طلبًا",
-      ]}
-      onAction={(action, values) => {
-        output.value = JSON.stringify([action, values])
-        if (action === "create_order")
-          store.orders = [
-            {
-              id: 220,
-              name: values.customer,
-              city: values.city,
-              amt: Number(values.amount),
-              st: "prep",
-              ago: 0,
-            },
-            ...store.orders,
-          ]
-        return "تم تنفيذ الإجراء"
-      }}
-    />
+    {translated ? (
+      <Dashboard
+        page="assistant"
+        translate={(s) => s.replace(/\p{Script=Arabic}/gu, "x")}
+      />
+    ) : (
+      <Assistant
+        respond={Object.assign(respond, { demo: true })}
+        suggestions={[
+          "كيف المبيعات؟",
+          "المبيعات حسب المدينة",
+          "الطلبات المتأخرة",
+          "المخزون",
+          "أضف طلبًا",
+        ]}
+        onAction={(action, values) => {
+          output.value = JSON.stringify([action, values])
+          if (action === "create_order")
+            store.orders = [
+              {
+                id: 220,
+                name: values.customer,
+                city: values.city,
+                amt: Number(values.amount),
+                st: "prep",
+                ago: 0,
+              },
+              ...store.orders,
+            ]
+          return "تم تنفيذ الإجراء"
+        }}
+      />
+    )}
   </BannaaProvider>
 )

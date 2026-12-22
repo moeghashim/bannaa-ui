@@ -106,3 +106,35 @@ test("streaming form stays inactive until completion", async ({ page }) => {
     JSON.stringify(["restock", { product: "دفتر" }])
   )
 })
+
+test("a translated dashboard translates the whole assistant", async ({
+  page,
+}) => {
+  await page.goto("tests/assistant.html?translated")
+  const assistant = page.locator("[data-slot=assistant]")
+  const composer = assistant.getByRole("textbox")
+  async function check() {
+    const text = await assistant.evaluate((root) =>
+      [root, ...root.querySelectorAll("*")]
+        .flatMap((el) => [
+          el.getAttribute("aria-label"),
+          el.getAttribute("placeholder"),
+          ...Array.from(el.childNodes, (n) =>
+            n.nodeType === Node.TEXT_NODE ? n.textContent : ""
+          ),
+        ])
+        .filter((s) => s && /\p{Script=Arabic}{2}/u.test(s))
+    )
+    expect(text).toEqual([])
+  }
+  await check()
+  for (const question of ["sales by city", "stock", "unknown"]) {
+    await composer.fill(question)
+    await composer.press("Enter")
+    await expect(assistant.getByRole("log")).toHaveAttribute(
+      "aria-busy",
+      "false"
+    )
+    await check()
+  }
+})

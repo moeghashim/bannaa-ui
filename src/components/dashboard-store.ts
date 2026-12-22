@@ -87,17 +87,20 @@ export function useDashboardStore(period = 30) {
     orders: days[0].orders + extra.length,
     newCustomers: days[0].newCustomers + customers.size - initial.length,
   }
-  const base = days.slice(0, period).reduce((sum, d) => sum + d.sales, 0)
-  const cities = shares.map(([label, fraction]) => ({
-    label: String(label),
-    current: Math.round(base * fraction),
-  }))
-  cities[cities.length - 1].current +=
-    base - cities.reduce((sum, c) => sum + c.current, 0)
-  for (const o of extra) {
-    const city = cities.find((c) => fold(c.label) === fold(o.city))
-    if (city) city.current = Math.round((city.current + o.amt) * 100) / 100
-    else cities.push({ label: o.city, current: o.amt })
+  function citySales(period: number) {
+    const base = days.slice(0, period).reduce((sum, d) => sum + d.sales, 0)
+    const cities = shares.map(([label, fraction]) => ({
+      label: String(label),
+      current: Math.round(base * fraction),
+    }))
+    cities[cities.length - 1].current +=
+      base - cities.reduce((sum, c) => sum + c.current, 0)
+    for (const o of extra) {
+      const city = cities.find((c) => fold(c.label) === fold(o.city))
+      if (city) city.current = Math.round((city.current + o.amt) * 100) / 100
+      else cities.push({ label: o.city, current: o.amt })
+    }
+    return cities
   }
   function createOrder({
     name,
@@ -143,7 +146,8 @@ export function useDashboardStore(period = 30) {
     customers,
     products,
     dailySales,
-    cities,
+    cities: citySales(period),
+    citySales,
     paid,
     createOrder,
     completeOrders,

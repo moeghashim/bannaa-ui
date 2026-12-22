@@ -197,3 +197,21 @@ test("settings stays in view on long pages", async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 700))
   await expect(link(page, "الإعدادات")).toBeInViewport({ ratio: 1 })
 })
+
+test("the assistant covers the same days whatever period is shown", async ({
+  page,
+}) => {
+  await page.goto("./?dashboard")
+  await page.getByText("آخر أسبوع").click()
+  await link(page, "المساعد").click()
+  const composer = page.getByRole("textbox", { name: "اكتب رسالتك" })
+  const log = page.getByRole("log")
+  await composer.fill("المبيعات حسب المدينة")
+  await composer.press("Enter")
+  await log.getByRole("button", { name: "عرض كجدول" }).click()
+  const cells = await log.locator("tbody tr td:last-child").allInnerTexts()
+  const total = cells.reduce((n, s) => n + Number(s.replace(/\D/g, "")), 0)
+  await composer.fill("كيف المبيعات؟")
+  await composer.press("Enter")
+  await expect(log).toContainText(total.toLocaleString("en"))
+})

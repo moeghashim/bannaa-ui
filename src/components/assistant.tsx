@@ -18,7 +18,7 @@ export type AssistantTurn = {
   text: string
   spec?: unknown
 }
-const copy = {
+export const assistantLabels = {
   ...chatCopy,
   title: "المساعد",
   intro: "كيف يمكنني مساعدتك؟",
@@ -37,7 +37,7 @@ export type AssistantProps = {
   ) => AsyncIterable<AssistantChunk>
   suggestions?: readonly string[]
   onAction?: (action: string, values: Record<string, string>) => string | void
-  labels?: Partial<typeof copy & ScreenLabels>
+  labels?: Partial<typeof assistantLabels & ScreenLabels>
 }
 
 export function Assistant({
@@ -46,7 +46,7 @@ export function Assistant({
   onAction,
   labels,
 }: AssistantProps) {
-  const t = { ...copy, ...labels }
+  const t = { ...assistantLabels, ...labels }
   const input = useRef<HTMLTextAreaElement>(null)
   const active = useRef<AbortController | null>(null)
   const [history, setHistory] = useState<AssistantTurn[]>([])
