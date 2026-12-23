@@ -5,6 +5,14 @@ import { useBannaa } from "@/components/bannaa"
 import { Button } from "@/components/ui/button"
 import { Card, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { SelectLabel } from "@ui-sdk/react/select"
 import { KeyRound } from "lucide-react"
 
 const countries: Record<string, number> = {
@@ -76,8 +84,10 @@ export function Login({
   const options = Object.entries(prefixes).filter(([label, n]) =>
     arabicFilter({ label, keywords: ["+" + n] }, query)
   )
-  const selected =
-    options.find(([, n]) => String(n) === prefix)?.[1] ?? options[0]?.[1]
+  const country = options.find(([, n]) => String(n) === prefix) ?? options[0]
+  const selected = country?.[1]
+  const countryLabel = ([name, n]: (typeof options)[number]) =>
+    name + " \u2066+" + formatNumber(n, digits) + "\u2069"
   const verifying = !!destination
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -172,22 +182,30 @@ export function Login({
                       fail("")
                     }}
                   />
-                  <label className="grid gap-2">
-                    {t.country}
-                    <select
-                      className="h-10 rounded-lg border border-input bg-card px-2"
-                      value={selected ?? ""}
-                      onChange={(e) => choose(e.target.value)}
+                  <div className="grid gap-2">
+                    <Select
+                      filter={arabicFilter}
+                      value={selected ? String(selected) : null}
+                      onValueChange={(n) => n && choose(n)}
                     >
-                      {options.map(([name, n]) => (
-                        <option key={n} value={n}>
-                          {name} {"\u2066+"}
-                          {formatNumber(n, digits)}
-                          {"\u2069"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      <SelectLabel>{t.country}</SelectLabel>
+                      <SelectTrigger className="w-full data-[size=default]:h-10 dark:bg-transparent dark:hover:bg-transparent">
+                        <SelectValue>
+                          {country && countryLabel(country)}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent
+                        className="max-h-[min(18rem,var(--available-height))] p-1"
+                        alignItemWithTrigger={false}
+                      >
+                        {options.map((option) => (
+                          <SelectItem key={option[1]} value={String(option[1])}>
+                            {countryLabel(option)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   {!selected && <p role="status">{t.empty}</p>}
                 </>
               )}

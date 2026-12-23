@@ -330,12 +330,13 @@
     {
       "name": "login",
       "type": "registry:block",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26"],
       "registryDependencies": [
         "moeghashim/bannaa-ui/start",
         "card",
         "button",
-        "input"
+        "input",
+        "select"
       ],
       "files": [
         {
