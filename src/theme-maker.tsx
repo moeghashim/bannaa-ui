@@ -1,9 +1,17 @@
 import { useMemo, useState } from "react"
 import { Button } from "./components/ui/button"
 import { Input } from "./components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./components/ui/select"
+import { SelectLabel } from "@ui-sdk/react/select"
 import { Dashboard } from "./components/dashboard"
 import { useBannaa } from "./components/bannaa"
-import { formatNumber } from "./lib/arabic"
+import { arabicFilter, formatNumber } from "./lib/arabic"
 import {
   choices,
   createTheme,
@@ -231,19 +239,27 @@ export default function ThemeMaker({
             </div>
           ))}
           {(Object.keys(choices) as (keyof typeof choices)[]).map((key) => (
-            <label key={key}>
-              {t(labels[key])}
-              <select
-                value={recipe[key]}
-                onChange={(e) => update({ ...recipe, [key]: e.target.value })}
+            <div key={key} className="grid gap-[0.2rem]">
+              <Select
+                filter={arabicFilter}
+                value={recipe[key] as string}
+                onValueChange={(v) => v && update({ ...recipe, [key]: v })}
               >
-                {choices[key].map((v) => (
-                  <option key={v} value={v}>
-                    {t(labels[v])}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectLabel className="font-semibold">
+                  {t(labels[key])}
+                </SelectLabel>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{t(labels[recipe[key]])}</SelectValue>
+                </SelectTrigger>
+                <SelectContent className="p-1" alignItemWithTrigger={false}>
+                  {choices[key].map((v) => (
+                    <SelectItem key={v} value={v}>
+                      {t(labels[v])}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           ))}
           <div className="border-t pt-3">
             <strong className="flex items-center gap-1">

@@ -53,12 +53,14 @@ test("edit, share and export", async ({ page, context }) => {
   await click("بحر")
   await click("داكن")
   await page.locator(".maker-tools input").first().fill("orchid")
-  await page.locator("select").first().selectOption("neutral")
+  const warmth = page.getByRole("combobox", { name: "درجة الخلفية" })
+  await warmth.click()
+  await page.getByRole("option", { name: "محايدة" }).click()
   await click("نسخ الرابط")
   const read = () => page.evaluate(() => navigator.clipboard.readText())
   await page.goto(await read())
   await expect(page.locator("#theme-preview")).toHaveClass("dark")
-  await expect(page.locator("select").first()).toHaveValue("neutral")
+  await expect(warmth).toHaveText("محايدة")
   await click("نسخ التنسيق")
   const css = await read()
   expect(css).toContain("[data-theme=orchid]")
@@ -77,4 +79,45 @@ test("edit, share and export", async ({ page, context }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(390)
+})
+
+test("dropdowns follow the site theme and keep their arrow inside", async ({
+  page,
+}) => {
+  for (const theme of ["bannaa", "terminal", "diwan", "zellij"])
+    for (const mode of ["light", "dark"]) {
+      await page.goto("./?themes")
+      await page.evaluate(
+        (value) => localStorage.setItem("bannaa", value),
+        JSON.stringify({ theme, mode })
+      )
+      await page.reload()
+      const trigger = page.getByRole("combobox", { name: "درجة الخلفية" })
+      await trigger.click()
+      const list = page.getByRole("listbox")
+      await expect(list).toBeVisible()
+      // A browser-drawn list would ignore the theme.
+      expect(
+        await list.evaluate((el) => {
+          const probe = document.body.appendChild(document.createElement("i"))
+          probe.style.background = "var(--popover)"
+          const same =
+            getComputedStyle(el).backgroundColor ===
+            getComputedStyle(probe).backgroundColor
+          probe.remove()
+          return same
+        }),
+        theme + " " + mode
+      ).toBe(true)
+      const box = (await trigger.boundingBox())!
+      const arrow = (await trigger.locator("svg").boundingBox())!
+      expect(arrow.x - box.x, theme + " " + mode).toBeGreaterThanOrEqual(8)
+      const { violations } = await new AxeBuilder({ page })
+        .include(".maker-tools")
+        .analyze()
+      expect(
+        violations.map((v) => [v.id, ...v.nodes.map((n) => n.failureSummary)]),
+        theme + " " + mode
+      ).toEqual([])
+    }
 })
