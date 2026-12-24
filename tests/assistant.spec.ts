@@ -30,6 +30,15 @@ test("keyboard, abort, retry and reset", async ({ page }) => {
   await expect(input).toBeFocused()
   await expect(page.getByRole("log")).not.toContainText("fail")
 })
+test("a question from the page is sent once, even with id 0", async ({
+  page,
+}) => {
+  await page.goto("tests/assistant.html?ask")
+  const log = page.getByRole("log")
+  await expect(log).toContainText("يمكنني عرض")
+  await ask(page, "sales")
+  await expect(log.getByText("سؤال من الصفحة")).toHaveCount(1)
+})
 test("order form updates the store", async ({ page }) => {
   await page.getByText("أضف طلبًا").click()
   await page.getByLabel("العميل").fill("سجل")

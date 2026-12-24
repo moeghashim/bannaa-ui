@@ -120,7 +120,7 @@ export function Assistant({
     setHistory(turns)
     request(turns)
   }
-  const asked = useRef(0)
+  const asked = useRef<number>(undefined)
   useEffect(() => {
     if (!question || asked.current === question.id) return
     // Wait a tick, so Strict Mode's extra unmount does not abort the request.
