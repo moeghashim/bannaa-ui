@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
   MessageScroller,
@@ -39,6 +39,8 @@ export type AssistantProps = {
   /** A question asked elsewhere on the page. Each new `id` sends it once. */
   question?: { id: number; text: string }
   onAction?: (action: string, values: Record<string, string>) => string | void
+  /** Extra buttons for the header, such as one that closes a panel. */
+  actions?: ReactNode
   labels?: Partial<typeof assistantLabels & ScreenLabels>
 }
 
@@ -47,6 +49,7 @@ export function Assistant({
   suggestions,
   question,
   onAction,
+  actions,
   labels,
 }: AssistantProps) {
   const t = { ...assistantLabels, ...labels }
@@ -141,7 +144,7 @@ export function Assistant({
       className="mx-auto flex h-[min(50rem,84dvh)] max-h-full min-h-80 w-full max-w-4xl min-w-0 flex-col gap-3 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-border sm:p-5"
     >
       <header className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">{t.title}</h2>
+        <h2 className="me-auto text-xl font-bold">{t.title}</h2>
         <Button
           variant="outline"
           className="border-input dark:bg-transparent"
@@ -154,6 +157,7 @@ export function Assistant({
         >
           {t.reset}
         </Button>
+        {actions}
       </header>
       {"demo" in respond && respond.demo === true && (
         <p className="text-xs leading-relaxed text-muted-foreground">

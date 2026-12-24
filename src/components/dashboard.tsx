@@ -22,7 +22,13 @@ import {
   Preferences,
   translated,
 } from "./dashboard-pages"
-import { StoreAssistant, suggestions } from "./dashboard-assistant"
+import {
+  ChatPanel,
+  ChatPanelActions,
+  StoreAssistant,
+  suggestions,
+  type ChatMode,
+} from "./dashboard-assistant"
 import { ChatBar, chatBarCopy } from "./chat-bar"
 import { useDashboardStore } from "./dashboard-store"
 import { nav, dashboardTitle, type DashboardPage } from "./dashboard-nav"
@@ -63,13 +69,46 @@ export function Dashboard({
   const [low, setLow] = useState(false)
   const [visited, visit] = useState(false)
   const [question, ask] = useState<{ id: number; text: string }>()
-  if (page === "assistant" && !visited) visit(true)
+  const [chatting, chat] = useState(false)
+  const [wide, setWide] = useState(true)
+  const mode: ChatMode =
+    page === "assistant"
+      ? "page"
+      : !chatting
+        ? "closed"
+        : wide
+          ? "side"
+          : "cover"
+  if (mode !== "closed" && !visited) visit(true)
+  const frame = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Below this width the page and the chat do not fit side by side.
+    const observer = new ResizeObserver(([entry]) =>
+      setWide(entry.contentRect.width >= 960)
+    )
+    observer.observe(frame.current!)
+    return () => observer.disconnect()
+  }, [])
+  const closing = useRef(false)
+  function closeChat() {
+    closing.current = true
+    chat(false)
+  }
+  useEffect(() => {
+    if (chatting || !closing.current) return
+    closing.current = false
+    frame.current
+      ?.querySelector<HTMLElement>("[data-slot=chat-bar] button")
+      ?.focus()
+  }, [chatting])
   const sidebar = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const previous = useRef(page)
   const searching = useRef(false)
   const attention = useRef<HTMLElement>(null)
   function navigate(next: DashboardPage) {
+    // The chat has its own page there, and on a small screen it hides the new one.
+    if (next === "assistant" || mode === "cover") chat(false)
     setPage(next)
     onPageChange?.(next)
   }
@@ -102,6 +141,7 @@ export function Dashboard({
     function shortcut(e: KeyboardEvent) {
       if (
         open ||
+        mode === "cover" ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
@@ -129,7 +169,7 @@ export function Dashboard({
   })
   return (
     <div data-slot="dashboard" className="app" dir="rtl" lang="ar">
-      <div className="cq">
+      <div ref={frame} className="cq">
         <div className="lay">
           <aside data-slot="sidebar" className="sb">
             <div className="sbi">
@@ -211,7 +251,7 @@ export function Dashboard({
               </div>
             </div>
           </aside>
-          <div className="col">
+          <div className={"col" + (mode === "side" ? " beside" : "")}>
             <main className={"main" + (page === "assistant" ? " talk" : "")}>
               <div className="top">
                 <div className="srch">
@@ -392,30 +432,39 @@ export function Dashboard({
                   toggle={toggle}
                 />
               )}
-              {visited && (
-                <div hidden={page !== "assistant"} inert={page !== "assistant"}>
-                  <StoreAssistant
-                    store={store}
-                    t={t}
-                    question={question}
-                    navigate={navigate}
-                    showOrders={showOrders}
-                  />
-                </div>
-              )}
             </main>
-            {chatBar && page !== "assistant" && (
+            {chatBar && mode === "closed" && (
               <ChatBar
                 key={page}
                 suggestion={t(offers[page] ?? suggestions[0])}
                 suggestions={suggestions.map(t)}
                 labels={translated(chatBarCopy, t)}
-                onExpand={() => navigate("assistant")}
+                onExpand={() => chat(true)}
                 onSend={(text) => {
                   ask((last) => ({ id: (last?.id ?? 0) + 1, text }))
-                  navigate("assistant")
+                  chat(true)
                 }}
               />
+            )}
+            {visited && (
+              <ChatPanel mode={mode} label={t("المساعد")} onClose={closeChat}>
+                <StoreAssistant
+                  store={store}
+                  t={t}
+                  question={question}
+                  navigate={navigate}
+                  showOrders={showOrders}
+                  actions={
+                    mode !== "page" && (
+                      <ChatPanelActions
+                        t={t}
+                        onPage={() => navigate("assistant")}
+                        onClose={closeChat}
+                      />
+                    )
+                  }
+                />
+              </ChatPanel>
             )}
           </div>
         </div>

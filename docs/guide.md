@@ -49,7 +49,7 @@ To give each page its own address, pass three props. Menu items become real link
 
 If your app has its own header above the dashboard, set `--page-header` to its height on `:root`, so the sidebar and chat fit the remaining space.
 
-A chat box floats above every page except the assistant, and sends its question there. Pass `chatBar={false}` to remove it.
+A chat box floats above every page except the assistant. It opens the conversation beside the page, which stays usable, or over the whole screen where both do not fit. Esc or the close button returns to the box, and the conversation is kept. Pass `chatBar={false}` to remove it.
 
 ## Add a theme later
 

@@ -76,7 +76,7 @@ npx shadcn@latest add moeghashim/bannaa-ui/assistant
 
 [Try it](https://www.bannaa.ai/ui?dashboard=assistant): ask about sales, late orders or stock, or add an order from the chat. The demo computes its replies from the store data on the page, with no AI model and no API key. To use your own model, replace one function, `respond`. [Server route and setup](docs/guide.md#interactive-assistant).
 
-Add a chat box that floats above any page. It offers a question, and Tab accepts it. [See it on the dashboard](https://www.bannaa.ai/ui?dashboard) · [Setup](docs/guide.md#chat-box).
+Add a chat box that floats above any page. It offers a question, and Tab accepts it. On the dashboard it opens the conversation in a side panel. [Try it](https://www.bannaa.ai/ui?dashboard) · [Setup](docs/guide.md#chat-box).
 
 ```sh
 npx shadcn@latest add moeghashim/bannaa-ui/chat-bar
