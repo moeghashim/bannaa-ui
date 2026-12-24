@@ -49,6 +49,8 @@ To give each page its own address, pass three props. Menu items become real link
 
 If your app has its own header above the dashboard, set `--page-header` to its height on `:root`, so the sidebar and chat fit the remaining space.
 
+A chat box floats above every page except the assistant, and sends its question there. Pass `chatBar={false}` to remove it.
+
 ## Add a theme later
 
 ```sh
@@ -96,10 +98,26 @@ Open [the blocks gallery](https://www.bannaa.ai/ui?blocks) for working examples 
 | `settings` | `Settings` uses Bannaa for theme, mode, calendar and digits. Your app controls `name`, `language` and `notifications` and handles `onSave`, `onLanguageChange`, `onNotificationsChange` and `onDelete`. |
 | `invoice` | `Invoice` takes `number`, `seller`, `customer`, ISO `date`, `items` and `vatBasisPoints`. Supply names, codes, whole quantities and integer `unitHalalas`. VAT rounds once on the subtotal. Print from a dedicated page or pass `onPrint`. This SAR example makes no tax compliance claim. |
 | `assistant` | [Interactive replies](#interactive-assistant) with charts, tables, forms and actions. |
+| `chat-bar` | [A floating chat box](#chat-box) with a suggested question. |
 | `chat` | `Chat` renders `messages` with an ID, role and text. Update text as it streams, pass `streaming` and optional `suggestions`, and handle `onSend` and `onStop`. Bring your own provider. |
 | `states` | `States` accepts `state` (`empty`, `noResults`, `error`, `forbidden`, `offline` or `loading`) and optional `onAction`. |
 
 Override Arabic copy with `labels`, or with `title`, `description` and `action` on `States`.
+
+## Chat box
+
+`ChatBar` stays at the bottom of the window while the page scrolls. Make it the last child of the area it covers.
+
+```tsx
+<ChatBar
+  suggestion="ما الطلبات المتأخرة؟"
+  suggestions={["كيف المبيعات هذا الشهر؟", "المبيعات حسب المدينة"]}
+  onSend={(text) => ask({ id: Date.now(), text })}
+  onExpand={openChat}
+/>
+```
+
+The empty field shows `suggestion`, and Tab accepts it. The plus button lists `suggestions`. Leave out `suggestions` or `onExpand` to hide its button. To answer in an `Assistant`, pass it `question={{ id, text }}`. Each new `id` is sent once.
 
 ## Interactive assistant
 

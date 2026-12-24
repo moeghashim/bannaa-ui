@@ -15,22 +15,40 @@ import { useBannaa } from "./bannaa"
 import { Orders, day, type Translate } from "./orders-table"
 import { Overview } from "./dashboard-overview"
 import "./dashboard.css"
-import { Products, Customers, Invoices, Preferences } from "./dashboard-pages"
-import { StoreAssistant } from "./dashboard-assistant"
+import {
+  Products,
+  Customers,
+  Invoices,
+  Preferences,
+  translated,
+} from "./dashboard-pages"
+import { StoreAssistant, suggestions } from "./dashboard-assistant"
+import { ChatBar, chatBarCopy } from "./chat-bar"
 import { useDashboardStore } from "./dashboard-store"
 import { nav, dashboardTitle, type DashboardPage } from "./dashboard-nav"
 export type { DashboardPage } from "./dashboard-nav"
+
+// The question the chat box offers on each page.
+const offers: Partial<Record<DashboardPage, string>> = {
+  home: suggestions[0],
+  orders: suggestions[2],
+  products: suggestions[3],
+  customers: suggestions[1],
+  reports: suggestions[1],
+}
 
 export function Dashboard({
   page: controlled,
   onPageChange,
   href,
+  chatBar = true,
   translate: t = (s) => s,
 }: {
   translate?: Translate
   page?: DashboardPage
   onPageChange?: (page: DashboardPage) => void
   href?: (page: DashboardPage) => string
+  chatBar?: boolean
 }) {
   const { digits, calendar } = useBannaa()
   const n = (v: number) => formatNumber(v, digits)
@@ -44,6 +62,7 @@ export function Dashboard({
   const [customer, select] = useState<string>()
   const [low, setLow] = useState(false)
   const [visited, visit] = useState(false)
+  const [question, ask] = useState<{ id: number; text: string }>()
   if (page === "assistant" && !visited) visit(true)
   const sidebar = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -192,197 +211,213 @@ export function Dashboard({
               </div>
             </div>
           </aside>
-          <main className={"main" + (page === "assistant" ? " talk" : "")}>
-            <div className="top">
-              <div className="srch">
-                <Search />
-                <Input
-                  ref={searchBox}
-                  type="search"
-                  className="in"
-                  aria-label={t("بحث في الطلبات")}
-                  placeholder={t("ابحث عن عميل أو مدينة أو رقم طلب")}
-                  value={query}
-                  onChange={(e) => {
-                    search(e.target.value)
-                    if (page !== "orders") {
-                      searching.current = true
-                      setFilter("")
-                      navigate("orders")
-                    }
-                  }}
-                />
-              </div>
-              <div className="end">
-                <Button
-                  variant="outline"
-                  className="b ic"
-                  aria-label={t("الإشعارات")}
-                  onClick={() => {
-                    if (page !== "home") navigate("home")
-                    requestAnimationFrame(() =>
-                      attention.current?.scrollIntoView()
-                    )
-                  }}
-                >
-                  <Bell />
-                  <i />
-                </Button>
-                <Dialog
-                  open={open}
-                  onOpenChange={(v) => {
-                    setOpen(v)
-                    setError("")
-                  }}
-                >
-                  <DialogTrigger render={<Button className="b p" />}>
-                    <Plus />
-                    {t("طلب جديد")}
-                  </DialogTrigger>
-                  <DialogContent showCloseButton={false}>
-                    <DialogTitle>{t("طلب جديد")}</DialogTitle>
-                    <form
-                      className="grid gap-4"
-                      onSubmit={(e) => {
-                        e.preventDefault()
-                        const data = new FormData(e.currentTarget)
-                        const name = String(data.get("customer")).trim(),
-                          city = String(data.get("city")).trim(),
-                          amt = parseNumber(String(data.get("amount")))
-                        if (!store.createOrder({ name, city, amt })) {
-                          setError(
-                            t("أدخل اسم العميل والمدينة ومبلغًا أكبر من صفر")
-                          )
-                          return
-                        }
-                        setOpen(false)
-                        search("")
+          <div className="col">
+            <main className={"main" + (page === "assistant" ? " talk" : "")}>
+              <div className="top">
+                <div className="srch">
+                  <Search />
+                  <Input
+                    ref={searchBox}
+                    type="search"
+                    className="in"
+                    aria-label={t("بحث في الطلبات")}
+                    placeholder={t("ابحث عن عميل أو مدينة أو رقم طلب")}
+                    value={query}
+                    onChange={(e) => {
+                      search(e.target.value)
+                      if (page !== "orders") {
+                        searching.current = true
                         setFilter("")
-                      }}
-                    >
-                      <label>
-                        {t("اسم العميل")}
-                        <Input name="customer" />
-                      </label>
-                      <label>
-                        {t("المدينة")}
-                        <Input name="city" defaultValue={t("الرياض")} />
-                      </label>
-                      <label>
-                        {t("المبلغ (ر.س)")}
-                        <Input name="amount" inputMode="decimal" />
-                      </label>
-                      <span role="alert">{error}</span>
-                      <Button type="submit">{t("إضافة الطلب")}</Button>
-                      <DialogClose
-                        render={<Button variant="outline" type="button" />}
+                        navigate("orders")
+                      }
+                    }}
+                  />
+                </div>
+                <div className="end">
+                  <Button
+                    variant="outline"
+                    className="b ic"
+                    aria-label={t("الإشعارات")}
+                    onClick={() => {
+                      if (page !== "home") navigate("home")
+                      requestAnimationFrame(() =>
+                        attention.current?.scrollIntoView()
+                      )
+                    }}
+                  >
+                    <Bell />
+                    <i />
+                  </Button>
+                  <Dialog
+                    open={open}
+                    onOpenChange={(v) => {
+                      setOpen(v)
+                      setError("")
+                    }}
+                  >
+                    <DialogTrigger render={<Button className="b p" />}>
+                      <Plus />
+                      {t("طلب جديد")}
+                    </DialogTrigger>
+                    <DialogContent showCloseButton={false}>
+                      <DialogTitle>{t("طلب جديد")}</DialogTitle>
+                      <form
+                        className="grid gap-4"
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          const data = new FormData(e.currentTarget)
+                          const name = String(data.get("customer")).trim(),
+                            city = String(data.get("city")).trim(),
+                            amt = parseNumber(String(data.get("amount")))
+                          if (!store.createOrder({ name, city, amt })) {
+                            setError(
+                              t("أدخل اسم العميل والمدينة ومبلغًا أكبر من صفر")
+                            )
+                            return
+                          }
+                          setOpen(false)
+                          search("")
+                          setFilter("")
+                        }}
                       >
-                        {t("إلغاء")}
-                      </DialogClose>
-                    </form>
-                  </DialogContent>
-                </Dialog>
+                        <label>
+                          {t("اسم العميل")}
+                          <Input name="customer" />
+                        </label>
+                        <label>
+                          {t("المدينة")}
+                          <Input name="city" defaultValue={t("الرياض")} />
+                        </label>
+                        <label>
+                          {t("المبلغ (ر.س)")}
+                          <Input name="amount" inputMode="decimal" />
+                        </label>
+                        <span role="alert">{error}</span>
+                        <Button type="submit">{t("إضافة الطلب")}</Button>
+                        <DialogClose
+                          render={<Button variant="outline" type="button" />}
+                        >
+                          {t("إلغاء")}
+                        </DialogClose>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </div>
-            </div>
-            <div className="hd">
-              <div>
-                <h1 ref={heading} tabIndex={-1}>
-                  {t(dashboardTitle(page))}
-                </h1>
-                {page === "home" && (
-                  <p className="mu">
-                    {formatDate(day(0), digits, calendar, {
-                      dateStyle: "full",
-                    })}
-                  </p>
-                )}
-              </div>
-              {/* In the heading, so an edit does not move the table. */}
-              <div role="status" className="ms-auto flex items-center gap-2">
-                {store.undo && (
-                  <>
-                    {t("تم التعديل")}
-                    <Button
-                      className="b s"
-                      variant="outline"
-                      onClick={store.undo}
-                    >
-                      {t("تراجع")}
-                    </Button>
-                  </>
+              <div className="hd">
+                <div>
+                  <h1 ref={heading} tabIndex={-1}>
+                    {t(dashboardTitle(page))}
+                  </h1>
+                  {page === "home" && (
+                    <p className="mu">
+                      {formatDate(day(0), digits, calendar, {
+                        dateStyle: "full",
+                      })}
+                    </p>
+                  )}
+                </div>
+                {/* In the heading, so an edit does not move the table. */}
+                <div role="status" className="ms-auto flex items-center gap-2">
+                  {store.undo && (
+                    <>
+                      {t("تم التعديل")}
+                      <Button
+                        className="b s"
+                        variant="outline"
+                        onClick={store.undo}
+                      >
+                        {t("تراجع")}
+                      </Button>
+                    </>
+                  )}
+                </div>
+                {(page === "home" || page === "reports") && (
+                  <div className="seg">
+                    {[7, 30].map((p) => (
+                      <Button
+                        variant="ghost"
+                        key={p}
+                        aria-pressed={period === p}
+                        onClick={() => setPeriod(p)}
+                      >
+                        {t(p === 7 ? "آخر أسبوع" : "آخر شهر")}
+                      </Button>
+                    ))}
+                  </div>
                 )}
               </div>
               {(page === "home" || page === "reports") && (
-                <div className="seg">
-                  {[7, 30].map((p) => (
-                    <Button
-                      variant="ghost"
-                      key={p}
-                      aria-pressed={period === p}
-                      onClick={() => setPeriod(p)}
-                    >
-                      {t(p === 7 ? "آخر أسبوع" : "آخر شهر")}
-                    </Button>
-                  ))}
+                <Overview
+                  page={page}
+                  t={t}
+                  store={store}
+                  period={period}
+                  attention={attention}
+                  showOrders={showOrders}
+                  showLow={() => {
+                    setLow(true)
+                    navigate("products")
+                  }}
+                  showCustomer={(key) => {
+                    select(key)
+                    navigate("customers")
+                  }}
+                />
+              )}
+              {page === "orders" && (
+                <Orders
+                  t={t}
+                  rows={orders}
+                  query={query}
+                  filter={filter}
+                  onFilter={setFilter}
+                  complete={store.completeOrders}
+                  onBulkEdit={store.editOrders}
+                />
+              )}
+              {page === "products" && (
+                <Products store={store} t={t} initialLow={low} />
+              )}
+              {page === "customers" && (
+                <Customers store={store} t={t} initialKey={customer} />
+              )}
+              {page === "invoices" && <Invoices store={store} t={t} />}
+              {page === "settings" && (
+                <Preferences
+                  t={t}
+                  name={name}
+                  save={save}
+                  notifications={notifications}
+                  toggle={toggle}
+                />
+              )}
+              {visited && (
+                <div hidden={page !== "assistant"} inert={page !== "assistant"}>
+                  <StoreAssistant
+                    store={store}
+                    t={t}
+                    question={question}
+                    navigate={navigate}
+                    showOrders={showOrders}
+                  />
                 </div>
               )}
-            </div>
-            {(page === "home" || page === "reports") && (
-              <Overview
-                page={page}
-                t={t}
-                store={store}
-                period={period}
-                attention={attention}
-                showOrders={showOrders}
-                showLow={() => {
-                  setLow(true)
-                  navigate("products")
-                }}
-                showCustomer={(key) => {
-                  select(key)
-                  navigate("customers")
+            </main>
+            {chatBar && page !== "assistant" && (
+              <ChatBar
+                key={page}
+                suggestion={t(offers[page] ?? suggestions[0])}
+                suggestions={suggestions.map(t)}
+                labels={translated(chatBarCopy, t)}
+                onExpand={() => navigate("assistant")}
+                onSend={(text) => {
+                  ask((last) => ({ id: (last?.id ?? 0) + 1, text }))
+                  navigate("assistant")
                 }}
               />
             )}
-            {page === "orders" && (
-              <Orders
-                t={t}
-                rows={orders}
-                query={query}
-                filter={filter}
-                onFilter={setFilter}
-                complete={store.completeOrders}
-                onBulkEdit={store.editOrders}
-              />
-            )}
-            {page === "products" && (
-              <Products store={store} t={t} initialLow={low} />
-            )}
-            {page === "customers" && (
-              <Customers store={store} t={t} initialKey={customer} />
-            )}
-            {page === "invoices" && <Invoices store={store} t={t} />}
-            {page === "settings" && (
-              <Preferences
-                t={t}
-                name={name}
-                save={save}
-                notifications={notifications}
-                toggle={toggle}
-              />
-            )}
-            {visited && (
-              <div hidden={page !== "assistant"} inert={page !== "assistant"}>
-                <StoreAssistant
-                  store={store}
-                  t={t}
-                  navigate={navigate}
-                  showOrders={showOrders}
-                />
-              </div>
-            )}
-          </main>
+          </div>
         </div>
       </div>
       <div

@@ -36,6 +36,8 @@ export type AssistantProps = {
     signal: AbortSignal
   ) => AsyncIterable<AssistantChunk>
   suggestions?: readonly string[]
+  /** A question asked elsewhere on the page. Each new `id` sends it once. */
+  question?: { id: number; text: string }
   onAction?: (action: string, values: Record<string, string>) => string | void
   labels?: Partial<typeof assistantLabels & ScreenLabels>
 }
@@ -43,6 +45,7 @@ export type AssistantProps = {
 export function Assistant({
   respond,
   suggestions,
+  question,
   onAction,
   labels,
 }: AssistantProps) {
@@ -114,6 +117,18 @@ export function Assistant({
     setHistory(turns)
     request(turns)
   }
+  const asked = useRef(0)
+  useEffect(() => {
+    if (!question || asked.current === question.id) return
+    // Wait a tick, so Strict Mode's extra unmount does not abort the request.
+    const timer = setTimeout(() => {
+      asked.current = question.id
+      active.current?.abort()
+      active.current = null
+      send(question.text)
+    })
+    return () => clearTimeout(timer)
+  })
   function act(action: string, values: Record<string, string>) {
     const text = onAction?.(action, values)
     if (text) setHistory((h) => [...h, { role: "assistant", text }])

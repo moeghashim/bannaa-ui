@@ -9,7 +9,7 @@ import { screenLabels } from "./generate"
 import { day, type Translate } from "./orders-table"
 import { createStoreResponder } from "./store-assistant"
 
-const suggestions = [
+export const suggestions = [
   "كيف المبيعات هذا الشهر؟",
   "المبيعات حسب المدينة",
   "ما الطلبات المتأخرة؟",
@@ -21,11 +21,13 @@ const period = 30
 export function StoreAssistant({
   store,
   t,
+  question,
   navigate,
   showOrders,
 }: {
   store: DashboardStore
   t: Translate
+  question?: { id: number; text: string }
   navigate: (page: DashboardPage) => void
   showOrders: (status?: string) => void
 }) {
@@ -79,6 +81,7 @@ export function StoreAssistant({
     <Assistant
       respond={respond}
       suggestions={suggestions.map(t)}
+      question={question}
       onAction={act}
       labels={{
         ...translated({ ...assistantLabels, ...screenLabels }, t),

@@ -272,3 +272,56 @@ test("the chat title, messages and input share the same edges", async ({
     })
   }
 })
+
+test("the chat box floats above each page and asks the assistant", async ({
+  page,
+}) => {
+  await page.goto("./?dashboard")
+  const bar = page.locator("[data-slot=chat-bar]")
+  const field = bar.getByRole("textbox", { name: "اكتب سؤالك" })
+  const send = bar.getByRole("button", { name: "إرسال" })
+  const log = page.getByRole("log")
+  for (const width of [1360, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    // Long and short pages, at the top and scrolled to the end.
+    for (const name of ["الرئيسية", "الإعدادات"]) {
+      await link(page, name).click()
+      for (const y of [0, 99999]) {
+        await page.evaluate((top) => window.scrollTo(0, top), y)
+        await expect(field).toBeInViewport({ ratio: 1 })
+      }
+      // At the end of the page, the box covers nothing.
+      const gap = await page.evaluate(
+        () =>
+          document
+            .querySelector("[data-slot=chat-bar]")!
+            .getBoundingClientRect().top -
+          document.querySelector(".main")!.getBoundingClientRect().bottom
+      )
+      expect(gap).toBeGreaterThanOrEqual(0)
+    }
+  }
+  await page.setViewportSize({ width: 1360, height: 800 })
+  await link(page, "الطلبات").click()
+  await expect(send).toBeDisabled()
+  await field.focus()
+  await page.keyboard.press("Tab")
+  await expect(field).toHaveValue("ما الطلبات المتأخرة؟")
+  await page.keyboard.press("Tab")
+  await expect(send).toBeFocused()
+  await send.press("Enter")
+  await expect(page.locator("h1")).toHaveText("المساعد")
+  await expect(bar).toHaveCount(0)
+  await expect(log.getByText("ما الطلبات المتأخرة؟")).toHaveCount(1)
+  await expect(log.getByRole("button", { name: /فتح الطلبات/ })).toBeVisible()
+  // The next question joins the same conversation.
+  await link(page, "المنتجات").click()
+  await bar.getByRole("button", { name: "أسئلة مقترحة" }).click()
+  await page.getByRole("menuitem", { name: "المبيعات حسب المدينة" }).click()
+  await expect(log.getByText("ما الطلبات المتأخرة؟")).toHaveCount(1)
+  await expect(log.getByText("المبيعات حسب المدينة").first()).toBeVisible()
+  await expect(log.locator(".recharts-surface").first()).toBeVisible()
+  await link(page, "العملاء").click()
+  await bar.getByRole("button", { name: "فتح المحادثة" }).click()
+  await expect(page.locator("h1")).toHaveText("المساعد")
+})

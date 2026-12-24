@@ -169,7 +169,8 @@
         "moeghashim/bannaa-ui/chart-bar",
         "moeghashim/bannaa-ui/invoice",
         "moeghashim/bannaa-ui/settings",
-        "moeghashim/bannaa-ui/assistant"
+        "moeghashim/bannaa-ui/assistant",
+        "moeghashim/bannaa-ui/chat-bar"
       ],
       "files": [
         {
@@ -432,6 +433,25 @@
           "path": "src/components/chat.tsx",
           "type": "registry:file",
           "target": "@components/chat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chat-bar",
+      "type": "registry:component",
+      "description": "مربع محادثة عائم فوق الصفحة مع سؤال مقترح.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "moeghashim/bannaa-ui/start",
+        "button",
+        "dropdown-menu",
+        "kbd"
+      ],
+      "files": [
+        {
+          "path": "src/components/chat-bar.tsx",
+          "type": "registry:file",
+          "target": "@components/chat-bar.tsx"
         }
       ]
     },
