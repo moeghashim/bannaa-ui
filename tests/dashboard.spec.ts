@@ -272,3 +272,140 @@ test("the chat title, messages and input share the same edges", async ({
     })
   }
 })
+
+test("the chat box floats above each page and asks the assistant", async ({
+  page,
+}) => {
+  await page.goto("./?dashboard")
+  const bar = page.locator("[data-slot=chat-bar]")
+  const field = bar.getByRole("textbox", { name: "اكتب سؤالك" })
+  const send = bar.getByRole("button", { name: "إرسال" })
+  const log = page.getByRole("log")
+  for (const width of [1360, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    // Long and short pages, at the top and scrolled to the end.
+    for (const name of ["الرئيسية", "الإعدادات"]) {
+      await link(page, name).click()
+      for (const y of [0, 99999]) {
+        await page.evaluate((top) => window.scrollTo(0, top), y)
+        await expect(field).toBeInViewport({ ratio: 1 })
+      }
+      // At the end of the page, the box covers nothing.
+      const gap = await page.evaluate(
+        () =>
+          document
+            .querySelector("[data-slot=chat-bar]")!
+            .getBoundingClientRect().top -
+          document.querySelector(".main")!.getBoundingClientRect().bottom
+      )
+      expect(gap).toBeGreaterThanOrEqual(0)
+    }
+  }
+  await page.setViewportSize({ width: 1360, height: 800 })
+  await link(page, "الطلبات").click()
+  await expect(send).toBeDisabled()
+  await field.focus()
+  await page.keyboard.press("Tab")
+  await expect(field).toHaveValue("ما الطلبات المتأخرة؟")
+  await page.keyboard.press("Tab")
+  await expect(send).toBeFocused()
+  await send.press("Enter")
+  // The answer opens beside the page, which stays where it was.
+  await expect(page.locator("h1")).toHaveText("الطلبات")
+  await expect(bar).toHaveCount(0)
+  await expect(log.getByText("ما الطلبات المتأخرة؟")).toHaveCount(1)
+  await log.getByRole("button", { name: /فتح الطلبات/ }).click()
+  await expect(page.locator(".main tbody .bdg")).toHaveCount(3)
+  await expect(log).toBeVisible()
+  // The next question joins the same conversation.
+  await page.getByRole("button", { name: "إغلاق المحادثة" }).click()
+  await bar.getByRole("button", { name: "أسئلة مقترحة" }).click()
+  await page.getByRole("menuitem", { name: "المبيعات حسب المدينة" }).click()
+  await expect(log.getByText("ما الطلبات المتأخرة؟")).toHaveCount(1)
+  await expect(log.locator(".recharts-surface").first()).toBeVisible()
+})
+
+test("the chat panel keeps its conversation and forms", async ({ page }) => {
+  await page.goto("./?dashboard=products")
+  const open = page.getByRole("button", { name: "فتح المحادثة", exact: true })
+  const panel = page.getByRole("complementary", { name: "المساعد" })
+  const composer = panel.getByRole("textbox", { name: "اكتب رسالتك" })
+  await open.click()
+  await expect(composer).toBeFocused()
+  await composer.fill("المخزون")
+  await composer.press("Enter")
+  const product = panel.getByRole("combobox", { name: "المنتج" })
+  await product.click()
+  await expect(page.getByRole("listbox")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("listbox")).toBeHidden()
+  await expect(panel).toBeVisible()
+  await product.click()
+  await page.getByRole("option", { name: "زعفران" }).click()
+  await page.keyboard.press("Escape")
+  await expect(panel).toBeHidden()
+  await expect(open).toBeFocused()
+  await open.click()
+  await expect(product).toContainText("زعفران")
+  await panel.getByRole("button", { name: "تجديد المخزون" }).click()
+  await expect(
+    page.locator(".main tbody tr").filter({ hasText: "زعفران" })
+  ).toContainText("29")
+  await panel.getByRole("button", { name: "فتح المحادثة في صفحتها" }).click()
+  await expect(page.locator("h1")).toHaveText("المساعد")
+  await expect(page.getByRole("log")).toContainText("جُدّد المخزون")
+  await link(page, "العملاء").click()
+  await expect(open).toBeVisible()
+  await expect(page.getByRole("log")).toBeHidden()
+})
+
+test("the chat panel fits every page and fills a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 800 })
+  await page.goto("./?dashboard")
+  const open = page.getByRole("button", { name: "فتح المحادثة", exact: true })
+  await open.click()
+  const chat = page.locator(".chat")
+  for (const name of pages.filter((name) => name !== "المساعد")) {
+    await link(page, name).click()
+    for (const width of [1360, 960]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect(chat).toHaveAttribute("data-mode", "side")
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width)
+      const [main, side] = [
+        (await page.locator(".main").boundingBox())!,
+        (await chat.boundingBox())!,
+      ]
+      expect(Math.abs(side.x + side.width - main.x)).toBeLessThanOrEqual(1)
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 800 })
+  const dialog = page.getByRole("dialog", { name: "المساعد" })
+  await expect(dialog).toBeVisible()
+  expect(await dialog.boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    width: 390,
+    height: 800,
+  })
+  await expect(page.locator(".strip")).toHaveAttribute("inert", "")
+  // The shortcut's dialog would open behind the chat.
+  await dialog.focus()
+  await page.keyboard.press("n")
+  await expect(page.getByRole("dialog")).toHaveCount(1)
+  // Room for both again, so the page behind works again.
+  await page.setViewportSize({ width: 1360, height: 800 })
+  await expect(page.locator("[inert]")).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 800 })
+  const composer = dialog.getByRole("textbox", { name: "اكتب رسالتك" })
+  await composer.fill("ما الطلبات المتأخرة؟")
+  await composer.press("Enter")
+  await dialog.getByRole("button", { name: "فتح الطلبات المتأخرة" }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator("h1")).toHaveText("الطلبات")
+  await expect(page.locator(".strip")).not.toHaveAttribute("inert")
+  await open.click()
+  await dialog.getByRole("button", { name: "إغلاق المحادثة" }).click()
+  await expect(open).toBeFocused()
+})

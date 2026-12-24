@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
   MessageScroller,
@@ -36,14 +36,20 @@ export type AssistantProps = {
     signal: AbortSignal
   ) => AsyncIterable<AssistantChunk>
   suggestions?: readonly string[]
+  /** A question asked elsewhere on the page. Each new `id` sends it once. */
+  question?: { id: number; text: string }
   onAction?: (action: string, values: Record<string, string>) => string | void
+  /** Extra buttons for the header, such as one that closes a panel. */
+  actions?: ReactNode
   labels?: Partial<typeof assistantLabels & ScreenLabels>
 }
 
 export function Assistant({
   respond,
   suggestions,
+  question,
   onAction,
+  actions,
   labels,
 }: AssistantProps) {
   const t = { ...assistantLabels, ...labels }
@@ -114,6 +120,18 @@ export function Assistant({
     setHistory(turns)
     request(turns)
   }
+  const asked = useRef<number>(undefined)
+  useEffect(() => {
+    if (!question || asked.current === question.id) return
+    // Wait a tick, so Strict Mode's extra unmount does not abort the request.
+    const timer = setTimeout(() => {
+      asked.current = question.id
+      active.current?.abort()
+      active.current = null
+      send(question.text)
+    })
+    return () => clearTimeout(timer)
+  })
   function act(action: string, values: Record<string, string>) {
     const text = onAction?.(action, values)
     if (text) setHistory((h) => [...h, { role: "assistant", text }])
@@ -126,7 +144,7 @@ export function Assistant({
       className="mx-auto flex h-[min(50rem,84dvh)] max-h-full min-h-80 w-full max-w-4xl min-w-0 flex-col gap-3 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-border sm:p-5"
     >
       <header className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">{t.title}</h2>
+        <h2 className="me-auto text-xl font-bold">{t.title}</h2>
         <Button
           variant="outline"
           className="border-input dark:bg-transparent"
@@ -139,6 +157,7 @@ export function Assistant({
         >
           {t.reset}
         </Button>
+        {actions}
       </header>
       {"demo" in respond && respond.demo === true && (
         <p className="text-xs leading-relaxed text-muted-foreground">

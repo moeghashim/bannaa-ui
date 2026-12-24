@@ -67,6 +67,11 @@ createRoot(document.getElementById("root")!).render(
     ) : (
       <Assistant
         respond={Object.assign(respond, { demo: true })}
+        question={
+          location.search === "?ask"
+            ? { id: 0, text: "سؤال من الصفحة" }
+            : undefined
+        }
         suggestions={[
           "كيف المبيعات؟",
           "المبيعات حسب المدينة",
